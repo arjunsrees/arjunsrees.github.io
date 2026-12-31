@@ -19,7 +19,6 @@ function openZoom(target){
  const stack=target.closest('.cycle,.folder'),im=stack?stack.querySelector('.on,.shown'):target.closest('.grid img,.z img')
  if(!im)return
  zoomSet=[...(stack||im.closest('article')).querySelectorAll(stack?'img':'.grid img,.z img,.grid>div>img')]
- if(im.closest('.pile'))zoomSet.reverse()                  // the photo on top of the stack is the first one
  showZoom(zoomSet.indexOf(im));zoom.showModal();go1(level(),location.href);zoomPane.focus()
 }
 // Move in on the tapped point, to at least twice the fitted size.

@@ -74,7 +74,10 @@ function feed(){
 // The first things seen in each category, with their widths on a phone and on a desktop. They are fetched while the visitor is still on the menu.
 const heads=[[['51_0',332,560],['51_1',393,1440]],[['61_0',332,560],['612_0',149,300],['612_1',149,300],['612_2',353,700]],[['7_7',353,700],['7_13',240,400],['7_4',275,400],['7_15',353,700],['7_1',353,700]],[['811_0',332,560],['8112_3',353,800]],[['91_1',332,560],['912_1',353,800]]]
 const warmed={},covers=new Set(['51_0','61_0','811_0','91_1'])
-let warming=Promise.resolve(),warmFirst=0
+// On the cover nothing else is downloaded until the disc itself is here, so a slow connection never has to share.
+let discUp=false,discHere;const discFirst=new Promise(done=>discHere=()=>{discUp=true;done()})
+discFirst.then(()=>document.querySelectorAll('#flip img').forEach(x=>x.loading='eager'))  // the portrait in About comes next
+let warming=discFirst,warmFirst=0
 function warm(i){
  warmFirst=i
  warming=warming.then(async()=>{
@@ -116,7 +119,7 @@ function artDirection(){
  const step=t[118].split(' · ')
  album('activewear',61,100,'active',`
  <div class="sum z">${a[612].map((x,i)=>(i?'<span class=sum1 aria-hidden=true>'+(i>1?'=':'+')+'</span>':'')+'<figure>'+pic(x,step[i])+'<figcaption>'+step[i]+'</figcaption></figure>').join('')}</div>
- <dl class=facts><div style="--in:.022em"><dt>50+</dt><dd>products</dd></div><div style="--in:.017em"><dt>200+</dt><dd>visuals</dd></div><div style="--in:.018em"><dt>4</dt><dd>days</dd></div><div style="--in:.064em"><dt>1/10</dt><dd>the cost of a conventional shoot</dd></div></dl>
+ <dl class=facts><div style="--in:.022em"><dt>50+</dt><dd>products</dd></div><div style="--in:.017em"><dt>200+</dt><dd>visuals</dd></div><div style="--in:.018em"><dt>4</dt><dd>days for the initial catalogue</dd></div></dl>
  <div class="wall z">${pics(a[613],'Activewear catalogue')}</div>${notes(104,108,113,117)}`)
  album('blazers-suits',62,124,'tailored',`
  <div class=halves><div class=suits><h3>SUITS</h3><div class=z>${pics(a[622],'WROGN suit')}</div></div><div class=blaz><h3>BLAZERS</h3><div class=z>${pics(a[623],'WROGN blazer')}</div></div></div>
@@ -129,46 +132,108 @@ function artDirection(){
 // Photographs: [id, columns out of 24, height in the row]. Wide, square and tall frames cover about the same area.
 const wallA=[['7_7','1/10','end'],['7_13','11/17','start'],['7_4','18/25','center'],['7_15','3/12','start'],['7_1','14/24','end']]
 const wallB=[['7_12','1/7','start'],['7_10','8/17','end'],['7_3','18/25','start'],['7_6','2/12','end'],['7_14','15/22','start'],['7_5','1/8','end'],['7_0','9/18','start'],['7_16','19/25','center'],['7_17','4/13','start'],['7_8','15/25','end'],['7_11','1/9','start'],['7_2','9/17','end'],['7_9','17/25','start']]
-// Instant photos, bottom of the stack first: name and height (every one is 1200 wide). Add a line here to add one.
-const stack=[['film_5',1887],['film_7',1881],['film_2',1892],['film_6',1435],['film_4',1433],['film_1',1433],['film_8',1439],['film_3',1437],['film_9',1435]]
+// Instant photos, in the order they are taken: name, height (every one is 1200 wide), and the corners of the picture inside its white frame, in percent,
+// which is the part that starts out blank. Add a line here to add one.
+const stack=[
+ ['film_9',1435,'6.67% 10.02%,92.5% 9.43%,93.29% 81.9%,7.46% 82.49%'],['film_1',1433,'6.3% 10%,92.3% 9.5%,93.6% 82%,7.2% 82.7%'],['film_3',1437,'6.25% 10.02%,92.5% 9.43%,93.4% 82.2%,7.04% 82.74%'],
+ ['film_6',1435,'6.5% 10%,92.6% 9.4%,93.4% 82%,7.3% 82.6%'],['film_8',1439,'6.4% 9.8%,92.92% 9.5%,93.72% 82.2%,7.2% 82.5%'],['film_2',1892,'6.42% 7.95%,92.9% 8.4%,93.7% 81.59%,6.42% 81.59%'],
+ ['film_4',1433,'6.68% 10.37%,91.92% 9.78%,93.48% 81.8%,7.46% 82.61%'],['film_7',1881,'6.24% 8.45%,92.48% 8%,93.28% 81.49%,7.03% 81.49%'],['film_5',1887,'6.42% 8.06%,92.48% 8.06%,93.28% 81.54%,6.42% 81.54%']]
 for(const [x,h] of stack)dims[x]=[1200,h]
-const tilt=[-6,5,-3,7,-5,3,-7,4,-2]
+
+// The finder's brackets and aiming circle, made of the same square dots as the lettering on the dock.
+const finder=(()=>{
+ const u=4,at=new Set(),dot=(x,y)=>at.add(x+' '+y),X=50,Y=60                  // in dots, across and down
+ for(const fx of [0,1])for(const fy of [0,1]){const p=(x,y)=>dot(fx?X-1-x:x,fy?Y-1-y:y);for(let i=9;i<16;i++){p(i,7);p(7,i)}p(8,8)}
+ for(let i=0;i<64;i++)dot(Math.round(24.5+4.4*Math.cos(i/32*Math.PI)),Math.round(29.5+4.4*Math.sin(i/32*Math.PI)))
+ const d=[...at].map(k=>{const [x,y]=k.split(' ');return'M'+x*u+' '+y*u+'h4v4h-4z'}).join('')
+ return'<svg viewBox="0 0 200 240" aria-hidden=true><path class=under d="'+d+'"/><path d="'+d+'"/></svg>'
+})()
+
+// Take a picture: a tap anywhere on the table, and the next print lands there and develops. The same on every screen.
+let shotWatch
+function camera(table){
+ const T=table.querySelector('.shots'),say=table.querySelector('.say'),view1=T.querySelector('.finder'),word=view1.querySelector('span'),again=T.querySelector('.restack'),by=T.querySelector('.snap')
+ const cards=[...T.querySelectorAll('.inst')],N=cards.length
+ // For the very first print, and for anyone taking pictures with the keyboard.
+ const places=[[.27,.3],[.74,.7],[.76,.26],[.24,.74],[.5,.5],[.5,.2],[.5,.8],[.2,.5],[.8,.5]]
+ let k=0,spots=[],used=false,flashed=0,run=0
+ // Where prints may land: clear of the keys, and beside the words when the words lie on the table.
+ const room=()=>{
+  const W=T.clientWidth,H=T.clientHeight,z=view.z,r=say.getBoundingClientRect(),q=T.getBoundingClientRect(),beside=r.top<q.bottom-40
+  return beside?{l:Math.min(W*.4,r.right-q.left+W*.025),r:W-14,t:14,b:H-20}:{l:6,r:W-6,t:70*z,b:H-(H>500?112*z:20)}
+ }
+ const set=(c,x,y)=>{
+  const b=room(),w=c.offsetWidth,h=c.offsetHeight
+  c.style.left=Math.max(b.l,Math.min(b.r-w,x-w/2))+'px';c.style.top=Math.max(b.t,Math.min(b.b-h,y-h/2))+'px'
+ }
+ const point=(x,y)=>{view1.style.left=Math.round(x)+'px';view1.style.top=Math.round(y)+'px'}   // whole pixels keep its dots square
+ const touch=matchMedia('(pointer:coarse)').matches
+ const tell=()=>{word.textContent=used?N-k+' LEFT':touch?'TAP ANYWHERE':'CLICK ANYWHERE';view1.classList.toggle('ask',!used);view1.classList.toggle('count',used)}
+ const rest=()=>{const b=room();tell();point(b.l+(b.r-b.l)*.68,Math.min(b.t+(b.b-b.t)*.68,Math.min(T.clientHeight,port.clientHeight)-(view.ph?102:112)*view.z-view1.offsetHeight/2-42));view1.classList.remove('off')}
+ function snap(x,y,own){
+  if(k===N)return
+  const c=cards[k],w=c.offsetWidth,mine=run
+  // Tapping one place again and again fans the prints out, so none is buried.
+  const near=spots.filter(s=>Math.hypot(s[0]-x,s[1]-y)<w*.22).length
+  spots.push([x,y])
+  if(near){const d=w*.17*Math.min(3,near);x+=Math.cos(k*2.4)*d;y+=Math.sin(k*2.4)*d}
+  c.at=[x/T.clientWidth,y/T.clientHeight];set(c,x,y);c.style.setProperty('--a',k*47%13-6+'deg');c.style.zIndex=++k;c.classList.add('shot');tell()
+  if(!quiet){
+   // The brackets close in for an instant, as when a camera locks on.
+   if(!own)view1.firstElementChild.animate([{scale:1},{scale:.86,offset:.3},{scale:1}],{duration:340,easing:'cubic-bezier(.3,.7,.3,1)'})
+   // The flash. Quick taps get a much softer one, so it never strobes.
+   const t=performance.now(),soft=t-flashed<450;flashed=t
+   const f=T.querySelector('.pop');f.style.setProperty('--x',x+'px');f.style.setProperty('--y',y+'px');f.getAnimations().forEach(m=>m.cancel())
+   f.animate([{opacity:soft?.2:own?.5:.85},{opacity:0}],{duration:460,easing:'ease-out'})
+   c.animate([{translate:'0 -26px',scale:1.22,opacity:0},{opacity:1,offset:.45},{translate:'0 0',scale:1,opacity:1}],{duration:430,delay:70,easing:'cubic-bezier(.25,.6,.3,1)',fill:'backwards'})
+  }
+  // It stays blank until its picture is really here.
+  Promise.all([loaded(c.querySelector('img')),wait(quiet?0:380)]).then(()=>{if(mine===run)c.classList.add('on')})
+  if(k===N){view1.classList.add('off');setTimeout(()=>{if(mine===run){T.classList.add('full');again.classList.add('on');cards.forEach(x=>x.tabIndex=0);by.disabled=true}},quiet?0:900)}
+ }
+ let kind='mouse'
+ T.addEventListener('pointerdown',e=>kind=e.pointerType)
+ T.onclick=e=>{
+  if(e.target.closest('button'))return
+  const c=e.target.closest('.inst')
+  if(T.classList.contains('full')){if(c)openZoom(c.firstElementChild);return}
+  if(k===N)return
+  const r=T.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top
+  used=true;point(x,y);snap(x,y)
+  // With a finger the frame shows for a moment where it was used; with a mouse it is the pointer.
+  if(kind!=='mouse'){view1.classList.add('off');if(!quiet)view1.animate([{scale:1.25,opacity:0},{scale:1,opacity:1,offset:.3},{scale:1,opacity:1,offset:.75},{scale:1,opacity:0}],{duration:900})}
+ }
+ T.onpointermove=e=>{if(e.pointerType!=='mouse'||k===N)return;view1.classList.remove('off');const r=T.getBoundingClientRect();point(e.clientX-r.left,e.clientY-r.top)}
+ T.onpointerleave=e=>{if(e.pointerType==='mouse'&&k<N)used?view1.classList.add('off'):rest()}
+ T.onkeydown=e=>{const c=e.target.closest('.inst');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openZoom(c.firstElementChild)}}
+ const auto=own=>{const b=room(),[x,y]=places[k%places.length];snap(b.l+(b.r-b.l)*x,b.t+(b.b-b.t)*y,own)}
+ by.onclick=()=>{used=true;view1.classList.add('off');auto()}
+ again.onclick=async e=>{
+  const keys=!e.detail,mine=++run
+  again.classList.remove('on');T.classList.remove('full')
+  if(!quiet)await Promise.all(cards.map((c,i)=>played(c.animate([{},{translate:'0 '+(T.clientHeight+60)+'px',rotate:'24deg'}],{duration:520,delay:i*34,easing:'cubic-bezier(.5,0,.9,.6)',fill:'forwards'}))))
+  if(mine!==run)return
+  cards.forEach(c=>{c.getAnimations().forEach(m=>m.cancel());c.classList.remove('shot','on');c.tabIndex=-1})
+  k=0;spots=[];used=false;by.disabled=false;rest();if(keys)by.focus({preventScroll:true})
+ }
+ dock.stamp(again,2)
+ // NEW FILM floats the same distance above the dock on every screen. The dock's top edge is 102 up on a phone and 112 on a desktop, before scaling.
+ const float=()=>again.style.bottom=((view.ph?102:112)+30)*view.z+'px'
+ float()
+ // A window that changes shape keeps every print on the table.
+ new ResizeObserver(()=>{if(!T.isConnected)return;float();cards.forEach(c=>{if(c.classList.contains('shot'))set(c,c.at[0]*T.clientWidth,c.at[1]*T.clientHeight)});if(!used&&k<N)rest()}).observe(T)
+ // The first one takes itself once the table is in view, which shows what a tap will do.
+ shotWatch?.disconnect()
+ shotWatch=new IntersectionObserver(l=>{if(!l.some(e=>e.isIntersecting))return;shotWatch.disconnect();loaded(cards[0].querySelector('img')).then(()=>wait(750)).then(()=>{if(!k&&T.isConnected)auto(true)})},{root:port,threshold:.55})
+ shotWatch.observe(T)
+}
 function photography(){
  const wall=list=>list.map(([x,at,al])=>pic(x,'Photograph').replace('<img','<img class="'+(dims[x][0]>dims[x][1]*1.05?'wide':dims[x][1]>dims[x][0]*1.05?'tall':'square')+'" style="--at:'+at+';--al:'+al+'"')).join('')
  put(wall(wallA),'prints z','photographs')
  put(p(158,160),'center')
  put(wall(wallB),'prints z')
- const table=put('<div class=pile>'+stack.map(([x],i)=>'<div class="inst z" style="--a:'+tilt[i%tilt.length]+'deg" tabindex=0 role=button aria-label="Instant photo '+(stack.length-i)+' of '+stack.length+'">'+pic(x,'Instant photograph '+(stack.length-i))+'</div>').join('')+'</div><div class=say>'+p(161,164)+'<p class=how>Drag the photos to go through the stack. Tap one to see it larger.</p><button class=restack>STACK AGAIN</button></div>','table','instant')
- const cards=[...table.querySelectorAll('.inst')],again=table.querySelector('.restack')
- dock.stamp(again,2)
- const offer=()=>again.classList.add('on')
- let lift=stack.length
- cards.forEach((n,i)=>{
-  n.style.zIndex=i
-  let s=null,far=0
-  n.at=[0,0]
-  n.onpointerdown=e=>{
-   n.setPointerCapture(e.pointerId);n.classList.remove('home');n.style.zIndex=++lift;far=0
-   const r=n.getBoundingClientRect(),b=table.getBoundingClientRect(),[x,y]=n.at
-   // Keep at least half of the photo on the table.
-   s={x:e.clientX-x,y:e.clientY-y,cx:e.clientX,cy:e.clientY,l:x+b.left-r.left-r.width/2,r:x+b.right-r.right+r.width/2,t:y+b.top-r.top-r.height/2,b:y+b.bottom-r.bottom+r.height/2}
-  }
-  n.onpointermove=e=>{
-   if(!s)return
-   far=Math.max(far,Math.hypot(e.clientX-s.cx,e.clientY-s.cy))
-   n.at=[Math.min(s.r,Math.max(s.l,e.clientX-s.x)),Math.min(s.b,Math.max(s.t,e.clientY-s.y))]
-   n.style.translate=n.at[0]+'px '+n.at[1]+'px'
-   if(far>6)offer()
-  }
-  n.onpointerup=()=>{if(s&&far<6)openZoom(n.firstChild);s=null}
-  n.onpointercancel=()=>s=null
-  n.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openZoom(n.firstChild)}}
- })
- again.onclick=()=>{
-  cards.forEach((n,i)=>{n.classList.add('home');n.at=[0,0];n.style.translate='';n.style.zIndex=i})
-  lift=stack.length
-  setTimeout(()=>{again.classList.remove('on');cards[cards.length-1].focus({preventScroll:true})},260)
- }
+ camera(put('<div class=shots>'+stack.map(([x,h,at],i)=>'<div class="inst z'+(h>1600?' long':'')+'" tabindex=-1 role=button aria-label="Instant photo '+(i+1)+' of '+stack.length+'">'+pic(x,'Instant photograph '+(i+1))+'<i style="clip-path:polygon('+at+')"></i></div>').join('')
+  +'<i class=pop></i><div class="finder ask">'+finder+'<span></span></div><button class="snap hide">TAKE A PICTURE</button><button class=restack>NEW FILM</button></div><div class=say>'+p(161,164)+'</div>','table','instant'))
 }
 function stills(){
  put(p(169,170),'center')

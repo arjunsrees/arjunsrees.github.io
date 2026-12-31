@@ -128,4 +128,6 @@ if(!history.state){
 select(start?start.cat:0)
 stage(start||location.hash==='#discs'?'discs':'cover')
 if(start)start.slug?visit(start.slug):openDisc(start.cat)
+if(stageBox.dataset.at!=='cover')discHere()               // arrived on a link: there is no disc to wait for
+if(discUp){if(!v.open)tune();dock.settle()}
 sync()

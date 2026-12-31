@@ -214,8 +214,10 @@ function frame(t){
  if(as!==seenAs){const place=as.split(',')[0]!==seenAs.split(',')[0];seenAs=as;relay(place&&player.dataset.hid==='1')}
  player.dataset.hid=away?'1':''
  if(!gl||!T)return
- for(let s=0;s<2;s++)for(const i in T.n){const h=dt/2,soft=i==='tall';vel[i]=(vel[i]||0)+((T.n[i]-cur[i])*(soft?135:190)-(vel[i]||0)*(soft?18:20))*h;cur[i]+=vel[i]*h}
- blend=Math.min(1,blend+dt*2.8)
+ // The movement keeps to the clock: a slow window takes bigger strides instead of showing two sets of words for longer.
+ const real=Math.min(400,ms)/1000,strides=Math.max(2,Math.ceil(real/.025))
+ for(let s=0;s<strides;s++)for(const i in T.n){const h=real/strides,soft=i==='tall';vel[i]=(vel[i]||0)+((T.n[i]-cur[i])*(soft?135:190)-(vel[i]||0)*(soft?18:20))*h;cur[i]+=vel[i]*h}
+ blend=Math.min(1,blend+real*2.8)
  // While cells travel they are runnier: they stretch into each other, join, and then set.
  melt=quiet?0:to(melt,Math.min(1,(Math.abs(vel.c00)+Math.abs(vel.tall)*.3)/420),12,dt)
  const pl=where(),inPage=pl!=='cover',{W,H,ph}=view,mixTo=(a,b,s)=>a.map((x,i)=>to(x,b[i],s,dt))
@@ -261,6 +263,8 @@ function stamp(b,i){
 }
 return{
  text,ripple,stamp,
+ // Take the right shape at once, with nothing to move from.
+ settle(){if(T){seenAs=[where(),player.classList.contains('small'),open,hued()].join();relay(true)}},
  tones(a,b){tones=[rgb(a),rgb(b)]},
  get open(){return open},set open(x){open=x},
  async start(){

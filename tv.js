@@ -26,6 +26,7 @@ const mate=([slug,x])=>{if(!upright(x))return null;const l=shots[slug].filter(up
 // The TV shows work from the selected disc in no particular order, and never the same picture twice in a row.
 function tune(){
  clearTimeout(tvClock)
+ if(!discUp)return
  if(!bag.length){
   bag=mix(inside(sel).flatMap(q=>shots[q.slug].map(x=>[q.slug,x])))
   if(onAir&&bag[bag.length-1][1]===onAir[1])bag.unshift(bag.pop())
@@ -141,6 +142,7 @@ function halt(){
 }
 async function arrive(){
  const my=++trip
+ discHere()
  moving=true;mode='off'
  // A plain fade to black, then the TV alone.
  await played($('#cover').animate([{opacity:1},{opacity:0}],{duration:360,easing:'ease-in-out'}));if(my!==trip)return

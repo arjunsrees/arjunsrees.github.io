@@ -22,10 +22,12 @@ let shown=0,front=0,way=1,busy=false,again=false,opened=false,grab=null,spin=nul
 // ---- two discs, one in use and one waiting
 const sides=[0,1].map(()=>{const el=document.createElement('span');el.innerHTML='<img alt="" draggable=false>';platter.append(el);return{el,im:el.firstChild,angle:0,rate:0,push:null}})
 const got={}
-const fetchDisc=i=>got[i]??=(async()=>{const im=new Image;im.src=src(a[1][i]);await im.decode();return im})().catch(e=>{delete got[i];throw e})
+// Here once it has downloaded. Browsers can put off unpacking a picture in a window nobody is looking at, so that part is not waited for long.
+const arrived=im=>new Promise((yes,no)=>{im.complete&&im.naturalWidth?yes():(im.onload=yes,im.onerror=no)}).then(()=>Promise.race([im.decode().catch(()=>{}),wait(1200)]))
+const fetchDisc=i=>got[i]??=(async()=>{const im=Object.assign(new Image,{fetchPriority:'high',src:src(a[1][i])});await arrived(im);return im})().catch(e=>{delete got[i];throw e})
 async function prepare(i){
  const im=await fetchDisc(i),s=sides[1-front]
- s.im.setAttribute('src',im.getAttribute('src'));normalize(s.im,1);await s.im.decode().catch(()=>{})
+ s.im.setAttribute('src',im.getAttribute('src'));normalize(s.im,1);await arrived(s.im).catch(()=>{})
 }
 // The order. The main disc always opens a round; the other ten follow in a new random order, none twice.
 const others=()=>mix([...Array(discs.length-1).keys()].map(i=>i+1))
@@ -108,9 +110,9 @@ words.forEach(el=>el.onclick=()=>{if(opened&&!leaving)write()})
 // First the words write themselves in code on black, then the first disc turns in behind them.
 async function opening(){
  opened=true;busy=true;paint(0)
+ const ok=prepare(0).then(()=>true,()=>false);ok.then(discHere)
  await Promise.race([Promise.all(['100px D','400 16px Satoshi'].map(f=>document.fonts.load(f))).catch(()=>{}),wait(1800)])
  measure();title.classList.add('on')
- const ok=prepare(0).then(()=>true,()=>false)
  await Promise.all([write({blank:true}),Promise.race([ok,wait(9000)])])
  front=1-front;sides[front].rate=CALM;if(!quiet)spin=performance.now();platter.classList.add('on');ready();await wait(quiet?0:1000);busy=false
 }
