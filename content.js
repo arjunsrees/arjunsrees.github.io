@@ -203,7 +203,7 @@ const t=[
  "",
  "INTERESTS",
  "Concept Development · Visual Storytelling · Art Direction · Graphic Design · Photography · Branding ·",
- "Marketing · Illustration · Animation · Technology",
+ "Marketing · Illustration · Animation · Technology · Vibe Coding",
  "TOOLKIT",
  "Adobe Photoshop · Adobe Illustrator · Adobe Lightroom · Procreate · DaVinci Resolve ·",
  "Canva · Callipeg",
