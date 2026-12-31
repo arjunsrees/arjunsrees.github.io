@@ -205,18 +205,28 @@ async function push1(r,into){
  })
 }
 // Big squares of the picture drop away one after another and the page is behind them. Leaving, they land again. EJECT does the same on the glass.
-async function squares(away){
+// If the page's own pictures are still on their way, the first squares fall slowly in the meantime, so the screen is never still.
+async function squares(away,ready){
  const n=Math.max(44,innerWidth/20)/cellSize,X=Math.ceil(cut.width/n),Y=Math.ceil(cut.height/n),full=document.createElement('canvas')
  full.width=cut.width;full.height=cut.height;full.getContext('2d').drawImage(cut,0,0)
  let last=''
- await frames(460,u=>{
+ const draw=u=>{
   const k=away?1-u:u,now1=Array.from({length:X*Y},(_,i)=>bits.rnd(i%X+3,Math.floor(i/X)+7)<k?1:0).join('')
   if(now1!==last){
    last=now1;cutInk.clearRect(0,0,cut.width,cut.height)
    for(let j=0,i=0;j<Y;j++)for(let q=0;q<X;q++,i++)if(now1[i]==='1'){const x=Math.round(q*n),y=Math.round(j*n),w=Math.min(cut.width,Math.round((q+1)*n))-x,h=Math.min(cut.height,Math.round((j+1)*n))-y;if(w>0&&h>0)cutInk.drawImage(full,x,y,w,h,x,y,w,h)}
   }
   if(u===0)cut.style.opacity=1                             // landing: shown only now, when it starts empty
- })
+ }
+ if(!ready)return frames(460,draw)
+ let here1=false,gone=0,was=0;ready.then(()=>here1=true)
+ const my=trip
+ await new Promise(done=>requestAnimationFrame(function go(t){
+  if(my!==trip)return done()
+  const ms=was?Math.min(50,t-was):0;was=t
+  gone=Math.min(1,gone+(here1?ms/460:ms*(.55-gone)/900));draw(gone)
+  gone<1?requestAnimationFrame(go):done()
+ }))
 }
 async function play(slug){
  if(!idle())return
@@ -228,9 +238,8 @@ async function play(slug){
  openCut();cut.style.opacity=0
  v.classList.add('cutting');visit(slug)
  await push1(r,true);if(my!==trip)return
- await onScreen(1200);if(my!==trip)return                 // the picture stays until the page behind it is complete
  v.classList.remove('cutting');work.style.transform=''
- await squares(true);if(my!==trip)return
+ await squares(true,onScreen(1200));if(my!==trip)return
  cut.style.display='none';moving=false
 }
 async function leave(){

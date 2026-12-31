@@ -78,14 +78,16 @@ const warmed={},covers=new Set(['51_0','61_0','811_0','91_1'])
 let discUp=false,discHere;const discFirst=new Promise(done=>discHere=()=>{discUp=true;done()})
 discFirst.then(()=>document.querySelectorAll('#flip img').forEach(x=>x.loading='eager'))  // the portrait in About comes next
 let warming=discFirst,warmFirst=0
+const fetchHeads=(c,hurry)=>warmed[c]??=heads[c].map(([id,ph,wide])=>Object.assign(new Image,{fetchPriority:hurry?'high':'low',...covers.has(id)?shared:{},src:fileFor(id,(innerWidth<761?ph*innerWidth/393:wide*innerWidth/1440)*Math.min(3,devicePixelRatio||1))}))
 function warm(i){
  warmFirst=i
+ if(discUp)fetchHeads(i,true)                             // the one just chosen does not queue behind the others
  warming=warming.then(async()=>{
+  if(warmed[warmFirst])await Promise.race([Promise.all(warmed[warmFirst].map(loaded)),wait(6000)])
   // The chosen category first, then the ones around it. A new choice goes to the front.
   for(let n=0;n<5;n++){
    const c=[0,1,-1,2,-2].map(o=>(warmFirst+o+5)%5).find(c=>!warmed[c]);if(c==null)return
-   warmed[c]=heads[c].map(([id,ph,wide])=>Object.assign(new Image,{fetchPriority:'low',...covers.has(id)?shared:{},src:fileFor(id,(innerWidth<761?ph*innerWidth/393:wide*innerWidth/1440)*Math.min(3,devicePixelRatio||1))}))
-   await Promise.race([Promise.all(warmed[c].map(loaded)),wait(6000)])
+   await Promise.race([Promise.all(fetchHeads(c).map(loaded)),wait(6000)])
   }
  })
 }
@@ -268,7 +270,7 @@ function render(){
 // Every project scrolls as one plain page.
 const port=$('#viewport')
 const fit=()=>v.style.setProperty('--h',port.clientHeight+'px')
-new ResizeObserver(()=>{if(v.open)fit()}).observe(port)
+new ResizeObserver(()=>{if(v.open){fit();keepPlace()}}).observe(port)
 // A project's title always lands clear of the keys in the corners.
 const clear=el=>{const h=el.querySelector('h2,h3');return h?Math.max(0,88-(h.getBoundingClientRect().top-el.getBoundingClientRect().top)):0}
 const glide=(el,now)=>port.scrollTo({top:port.scrollTop+el.getBoundingClientRect().top-port.getBoundingClientRect().top-clear(el),behavior:now||quiet?'instant':'smooth'})

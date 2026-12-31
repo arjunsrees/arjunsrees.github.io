@@ -36,7 +36,7 @@ function countTracks(){
  now=tracks[at-1].dataset.p
  // The address always names the project on screen, so it can be copied and shared.
  clearTimeout(countTracks.t)
- countTracks.t=setTimeout(()=>{if(v.open&&here()?.cat===cat&&location.hash!=='#'+now)history.replaceState(history.state,'','#'+now)},250)
+ countTracks.t=setTimeout(()=>{if(v.open&&here()?.cat===cat&&location.hash!=='#'+now)history.replaceState(history.state,'','#'+now);if(v.open&&!moving&&shots[now])picture(shots[now][0])},250)   // and the picture MENU shrinks back to is fetched
 }
 viewport.addEventListener('scroll',countTracks,{passive:true})
 const goTrack=(slug,instant)=>goTo(g.querySelector('[data-p="'+slug+'"]'),instant)
@@ -44,6 +44,31 @@ const goTo=(x,instant)=>{if(x){glide(x,instant);landed=instant?{x,y:viewport.scr
 // Hold a linked project in place while its fonts and pictures load, until the visitor moves.
 let settle
 for(const k of ['wheel','touchstart','mousedown','pointerdown','keydown'])addEventListener(k,()=>settle?.disconnect(),{passive:true,capture:true})
+
+// When the window changes shape or a phone is turned, what was being looked at stays where it was.
+let spot=null,spotAt=-1,shape=[0,0]
+const LINE=.45                                            // how far down the window the eye is taken to be
+function noteSpot(){
+ if(!v.open||port.clientWidth!==shape[0]||port.clientHeight!==shape[1]||Math.abs(port.scrollTop-spotAt)<3)return
+ spotAt=-1
+ if(port.scrollTop<40){spot={top:true};return}
+ const y=port.getBoundingClientRect().top+port.clientHeight*LINE;let best=null,tall=1e9,r1
+ for(const x of g.querySelectorAll('article,figure,img,h2,h3,p,.shots,.film')){
+  if(x.closest('.inst'))continue
+  const r=x.getBoundingClientRect();if(r.width&&r.top<=y&&r.bottom>=y&&r.height<tall){best=x;tall=r.height;r1=r}
+ }
+ if(best)spot={x:best,f:(y-r1.top)/r1.height}
+}
+viewport.addEventListener('scroll',()=>{clearTimeout(noteSpot.t);noteSpot.t=setTimeout(noteSpot,100)},{passive:true})
+function keepPlace(){
+ const [w,h]=shape;shape=[port.clientWidth,port.clientHeight]
+ // A phone's own bars coming and going change only the height, and must not move the page.
+ if(!w||w===shape[0]&&(h===shape[1]||matchMedia('(pointer:coarse)').matches)||!spot||!spot.top&&!spot.x.isConnected)return
+ const r=spot.top?null:spot.x.getBoundingClientRect()
+ port.scrollTo({top:r?port.scrollTop+r.top+r.height*spot.f-port.getBoundingClientRect().top-port.clientHeight*LINE:0,behavior:'instant'})
+ spotAt=port.scrollTop;if(landed)landed.y=spotAt
+ countTracks()
+}
 
 // The end of a disc: the next one's colour rises from the bottom edge.
 function upNext(){
