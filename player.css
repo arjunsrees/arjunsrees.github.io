@@ -1,0 +1,195 @@
+/* The cover, the TV page, the dock and the About booklet.
+   Type: pixels (--mono) for the name, the project titles and the player itself; Satoshi for everything the player lists or says. */
+main>section{position:fixed;inset:0;height:min(100svh,var(--seen,100svh));min-height:0;transition:opacity .4s,visibility .4s}
+main[data-at=cover] #work,main[data-at=discs] #cover{visibility:hidden;opacity:0;pointer-events:none}
+main[data-at=discs] #cover,main[data-at=cover] #work{transition:none}
+@property --ink1{syntax:'<color>';inherits:true;initial-value:#b8ff6e}
+@property --ink2{syntax:'<color>';inherits:true;initial-value:#8d6bff}
+@property --f{syntax:'<color>';inherits:true;initial-value:#BE312E}
+@property --d{syntax:'<color>';inherits:true;initial-value:#DB6A2C}
+@property --c{syntax:'<color>';inherits:true;initial-value:#BE312E}
+
+/* A key inside a page */
+.cap{--l:#a8d48c;display:inline-flex;align-items:center;justify-content:center;gap:.75em;min-height:58px;padding:0 26px;border-radius:24px;font:400 15px/1 var(--mono);letter-spacing:.07em;color:color-mix(in srgb,var(--l) 78%,#fff);white-space:nowrap;touch-action:manipulation;user-select:none;-webkit-user-select:none;background:radial-gradient(90% 95% at 50% 46%,#101214 38%,#24282a 66%,#59615c 92%,#8b968c);box-shadow:inset 0 1px 1px #ffffffb3,inset 0 0 0 1px #ffffff3d,inset 0 -7px 12px -5px color-mix(in srgb,var(--l) 55%,transparent),0 0 22px color-mix(in srgb,var(--l) 30%,transparent);transition:scale .16s var(--ease)}
+.cap svg{width:1.05em;height:auto;fill:currentColor;shape-rendering:crispEdges}
+.cap:is(.pressed,:active){scale:.96}
+@media(hover:hover){.cap:hover{color:#fff}}
+.cap i{display:none}
+.hide{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.glyph{display:inline-flex;justify-content:center;white-space:pre;margin-right:var(--gap,0)}
+/* One soft gradient, used wherever a category's colour fills an area: its flat colour with a neighbouring one drifting through it */
+.aura{display:block;overflow:hidden;background:var(--f);transition:--f .35s,--d .35s;pointer-events:none}
+.aura:before{content:'';position:absolute;inset:0 -90% 0 0;background:linear-gradient(100deg,transparent 4%,var(--d) 34%,transparent 60%,var(--d) 92%);opacity:.48;animation:drift 11s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateX(-46%)}}
+@media(prefers-reduced-motion:reduce){.aura:before{animation:none}}
+
+/* No outlines or grey flashes from a tap or a click. Tab-key users still see where they are. */
+*{-webkit-tap-highlight-color:transparent}
+html:not([data-keys]) :is(:focus,:focus-visible,:focus-within){outline:none!important}
+html:not([data-keys]) #gallery :is(.z img,.inst):focus-visible{box-shadow:none}
+
+/* Cover */
+#cover#cover{display:block;min-height:0;padding:0;overflow:hidden;background:#000;transition:opacity .4s,visibility .4s,--ink1 .7s,--ink2 .7s}
+main[data-at=discs] #cover#cover{transition:none}
+#platter{position:absolute;translate:-50% -50%;border-radius:50%;padding:0;opacity:0;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#platter.held{cursor:grabbing}
+#platter.on{opacity:1;transition:opacity .5s}
+#platter span,#platter img{position:absolute;inset:0;width:100%;height:100%}
+#platter span{will-change:transform;clip-path:circle(52.5%)}
+#platter img{pointer-events:none;object-fit:cover;max-width:none}
+#title{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;-webkit-user-select:none;user-select:none}
+#title.on{opacity:1}
+#title span{white-space:nowrap}
+#title>span{position:absolute;translate:0 -50%;font-family:var(--mono);line-height:1;color:var(--ink1);pointer-events:auto;cursor:pointer}
+#title>span:last-child{--gap:.4em;left:50%;translate:-50% -50%;margin-left:.2em;font-family:Satoshi,sans-serif;font-weight:400;color:var(--ink2)}
+#title.tall>span:last-child{--gap:.2em;margin-left:.1em}
+
+/* Disc page: the menu and the TV */
+#work#work{isolation:isolate;--w:min(42vw,calc((100svh - 270px)*1.6));display:grid;grid-template-columns:var(--w) auto;gap:clamp(36px,6vw,130px);align-items:center;justify-content:center;margin:0;padding:0 clamp(20px,4vw,80px) 112px;text-align:left;overflow:hidden;transition:opacity .4s,visibility .4s}
+#menu{--fs:clamp(18px,2.2vw,44px);transition:opacity .4s .3s,translate .6s .24s var(--ease)}
+.rows{position:relative;display:grid}
+.tag{margin:0 0 1.1em;padding-left:calc(var(--fs)*.6);font:400 clamp(18px,1.6vw,32px)/1 var(--mono);letter-spacing:.1em;color:var(--ink);transition:color .3s}
+.fill{position:absolute;left:0;width:100%}
+.rows button{position:relative;padding:.58em 3.1em .62em .6em;font:500 var(--fs)/1 Satoshi,sans-serif;letter-spacing:.045em;text-align:left;white-space:nowrap;color:#a9a69c}
+.rows [aria-pressed=true]{color:#fff}
+@media(hover:hover){.rows button:hover:not([aria-pressed=true]){color:#fff}}
+#tv{order:-1;width:var(--w);margin:0;animation:none;z-index:2}
+#glass{cursor:pointer;padding:0}
+#glass canvas{display:block;width:100%;height:100%}
+#tv:has(#glass:focus-visible){outline:2px solid #f8f5ec;outline-offset:6px}
+#work .skip{position:absolute;left:0;right:0;bottom:max(16px,2.4svh);margin:0;text-align:center;font:500 13px/1 Satoshi,sans-serif;letter-spacing:.12em;color:#c9c5ad;opacity:0;pointer-events:none}
+#work.solo{cursor:pointer}
+#work.solo #menu{opacity:0;translate:0 14px;pointer-events:none;transition:opacity .22s,translate .22s}
+#work.solo:not(.leaving) .skip{opacity:1;transition:opacity .4s .5s}
+
+/* The dock: a canvas with real buttons over it */
+#player{position:fixed;inset:0;z-index:6;height:min(100svh,var(--seen,100svh));overflow:hidden;pointer-events:none;color:#fff;transition:opacity .35s}
+#player.away{opacity:0;transition:opacity .2s}
+#player.away *{pointer-events:none!important}
+.deck{position:absolute;left:0;top:0;transform-origin:0 0}
+.deck canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.frost{position:absolute;left:0;top:0;-webkit-backdrop-filter:blur(9px) saturate(1.35);backdrop-filter:blur(9px) saturate(1.35)}
+.deck>button{position:absolute;translate:-50% -50%;padding:0;border-radius:44px;font:400 14px/1 var(--mono);letter-spacing:.07em;color:transparent;white-space:nowrap;overflow:hidden;pointer-events:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+[data-keys] .deck>button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.drawer{position:absolute;margin:0;padding:0;list-style:none;pointer-events:auto;animation:rise1 .26s .28s var(--ease) both}
+.drawer button{display:flex;align-items:center;gap:14px;width:100%;height:42px;padding:0 14px;border-radius:12px;font:400 14px/1 var(--mono);letter-spacing:.02em;text-align:left;color:color-mix(in srgb,var(--l) 30%,#fff);white-space:nowrap;overflow:hidden}
+.drawer span{min-width:1ch;opacity:.75;font-variant-numeric:tabular-nums}
+.drawer [aria-current]{background:color-mix(in srgb,var(--l) 26%,transparent)}
+@media(hover:hover){.drawer button:hover{background:color-mix(in srgb,var(--l) 26%,transparent)}}
+@keyframes rise1{from{opacity:0;translate:0 10px}}
+/* Without the graphics chip: plain translucent keys. */
+.flat .deck canvas,.flat .frost{display:none}
+.flat .deck>button{color:#fff;background:#2b2c30e6;box-shadow:inset 0 0 0 1px #ffffff52,inset 0 1px 1px #ffffff80}
+.flat .drawer{background:#1c1d20f2;border-radius:16px}
+/* Inside a disc */
+#viewer{--dock:0px;--base:96px;--keytop:60px}
+#viewer[open]{grid-template-rows:minmax(0,1fr)}
+#viewer::backdrop{background:none}
+/* Into and out of a project: pixels from the TV fill the window */
+#work{transform-origin:0 0}
+#cut{display:none;position:fixed;inset:0;width:100%;height:100%;z-index:5;image-rendering:pixelated;pointer-events:none}
+#viewer.cutting{background:none}
+#viewer.cutting #viewport{visibility:hidden}
+#viewport{grid-row:1}
+#gallery{padding-bottom:0;overflow-x:clip}
+#gallery .opener{min-height:calc(var(--h) - 40px)}
+#gallery>.upnext{position:relative;display:block;margin:0;text-align:left}
+.flow{display:block;width:100%;height:100%;pointer-events:none}
+.upnext>.flow{position:absolute;inset:0;-webkit-mask-image:linear-gradient(transparent,#0000000f 7%,#0003 17%,#0000006b 29%,#000000b8 42%,#000000eb 56%,#000 68%);mask-image:linear-gradient(transparent,#0000000f 7%,#0003 17%,#0000006b 29%,#000000b8 42%,#000000eb 56%,#000 68%)}
+/* --rise: from the bottom of the window to the lowest line of the last words, the same at every ending. The small ems take off what each font leaves under its letters. */
+.upnext{--rise:180px}
+.upnext>button{position:relative;display:grid;grid-template-columns:auto auto;justify-content:start;align-content:end;align-items:center;gap:.25em .5em;width:100%;min-height:max(48svh,380px);padding:90px var(--side) calc(var(--rise) - .19em);color:#fff;font:400 clamp(28px,5.4vw,104px)/1.1 var(--mono);letter-spacing:.04em;text-align:left}
+.upnext>button small{grid-column:1/-1;margin:0;font:500 clamp(14px,1.15vw,22px)/1 Satoshi,sans-serif;letter-spacing:.1em}
+#gallery .upnext>button:is(:hover,:focus-visible){translate:none}
+.upnext>button:focus-visible{outline-offset:-10px}
+.upnext .next{flex:none;width:1.15em;height:.7em;background:currentColor;clip-path:polygon(0 0,50% 50%,50% 0,100% 50%,50% 100%,50% 50%,0 100%);transition:translate .3s var(--ease)}
+@media(hover:hover){.upnext>button:hover .next{translate:.18em 0}}
+.hello{position:relative;width:100%;box-sizing:border-box;display:grid;align-content:end;justify-items:start;gap:clamp(18px,2.4vw,46px);min-height:max(48svh,380px);padding:90px var(--side) var(--rise);color:#fff}
+#gallery .hello h2{margin:0;font:400 clamp(28px,5.4vw,104px)/1.1 var(--mono);letter-spacing:.04em;color:#fff}
+#gallery .hello .contact{display:flex;flex-flow:row wrap;justify-content:flex-start;gap:.5em 2em;padding:0 0 calc(.085em + 1px);font:500 clamp(18px,1.75vw,34px)/1.3 Satoshi,sans-serif;letter-spacing:0}
+#gallery .hello .contact a{color:#fff;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.35em}
+.table .say .how{margin-top:1.4em;font-weight:500}
+#gallery .restack{position:relative;display:block;margin:26px 0 0;padding:0;border-radius:24px;color:transparent;visibility:hidden;overflow:visible;touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:scale .16s var(--ease)}
+#gallery .restack.on{visibility:visible}
+.restack:is(.pressed,:active){scale:.96}
+.restack:not(.plain):before{content:'';position:absolute;inset:3px;border-radius:21px;background:#050607d9}
+.restack canvas{position:absolute;left:50%;top:50%;translate:-50% -50%;pointer-events:none}
+#gallery .restack.plain{padding:14px 22px;color:#fff;background:#1c1d20;font:400 15px/1 var(--mono)}
+
+/* About: everything on one screen, with the dock on its own strip below it */
+#booklet{isolation:isolate;background:#000;overflow:hidden;width:100vw;height:min(100svh,var(--seen,100svh));max-width:none;max-height:none}
+#booklet[open]{display:grid;grid-template-rows:minmax(0,1fr) auto;animation:pull .42s var(--ease)}
+@keyframes pull{from{translate:0 40px;opacity:0}}
+#me #flip{--radius:inherit}
+#me{--radius:min(18.5vw,31svh);display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:clamp(36px,6vw,120px);width:100%;max-width:1760px;margin:0 auto;min-height:0;height:100%;padding:clamp(24px,4.4svh,56px) clamp(28px,5.5vw,110px) 6px;overflow:hidden auto;scrollbar-width:none}
+#info{min-width:0;font-size:max(14px,clamp(15px,min(1.12vw,2svh),22px)*var(--fit,1));line-height:1.58}
+#info h2{margin:0 0 .5em;font-size:calc(clamp(34px,min(5.2vw,9.4svh),104px)*var(--fit,1));line-height:1;letter-spacing:0;--gap:.03em;white-space:nowrap;-webkit-text-stroke:0}
+#info p{margin:0 0 .7em;max-width:68ch}
+/* Each name sits on top of its own text, as on a phone. */
+.spec{display:grid;gap:1.25em;margin:1.3em 0 0}
+.spec>div{display:grid;gap:.4em;min-width:0}
+.spec b{display:flex;align-items:center;gap:.7em;white-space:nowrap;font:700 1em/1.3 Satoshi,sans-serif;letter-spacing:.05em}
+.spec b:before{content:'';flex:none;width:.72em;height:.72em;background:var(--dot)}
+#info .spec p:last-child{margin:0}
+.spec p{text-wrap:pretty}
+.spec mark{background:none;color:inherit;opacity:.6}
+#info footer{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:.2em 1.9em;margin:0;padding:0;font-size:1em;line-height:1.58}
+#info footer a{white-space:nowrap;color:#f8f5ec;text-decoration:underline;text-decoration-color:#8a867c;text-underline-offset:.32em;text-decoration-thickness:1px}
+#info footer a:hover{text-decoration-color:currentColor}
+.foot{position:relative;height:132px}
+.flare{position:absolute;z-index:-1;inset:75% 0 0;opacity:0;-webkit-mask-image:linear-gradient(transparent,#0000000a 14%,#0000002e 32%,#0006 54%,#000000a6 76%,#000000d9);mask-image:linear-gradient(transparent,#0000000a 14%,#0000002e 32%,#0006 54%,#000000a6 76%,#000000d9)}
+.result text{font:400 25px/1 var(--mono);letter-spacing:.05em;fill:#e2ded4}
+.result{mask-image:none}
+
+@media(max-width:1200px) and (min-aspect-ratio:1/1){#me{--radius:15.5vw;gap:44px;padding:44px 40px 8px}.spec{gap:1em;margin-top:1.1em}}
+/* Tall screens: the TV on top, the menu under it, within reach */
+@media(max-aspect-ratio:1/1){
+ #work#work{--row:clamp(38px,6svh,66px);--w:min(89vw,610px,calc((100svh - 5*var(--row) - 262px)*1.6));grid-template-columns:min(94vw,560px);justify-items:center;gap:clamp(20px,5svh,64px);padding:68px 0 112px;align-content:center}
+ #work #tv{order:-1}
+ #menu{--fs:clamp(18px,2.6svh,32px);width:100%}
+ .rows button{height:var(--row);padding:0 .6em}
+ #me{--radius:min(32vw,17svh);grid-template-columns:minmax(0,1fr);justify-items:center;align-content:safe center;gap:clamp(20px,3.6svh,44px);padding-top:clamp(56px,8svh,100px)}
+ #info{width:100%;max-width:680px;font-size:clamp(16px,1.7svh,20px)}
+ #info h2{font-size:clamp(34px,10.2vw,84px)}
+}
+@media(max-aspect-ratio:1/1) and (min-width:761px){#me{--radius:13svh;padding-top:56px;gap:28px}#info{font-size:clamp(15px,1.55svh,20px)}}
+@media(max-width:760px) and (min-height:451px){
+ #viewer{--base:132px}
+ /* Every case starts below the corner keys. */
+ #gallery .opener{min-height:0;padding-top:84px}
+ /* The name and its arrow together fill the line, with the same margin on both sides. */
+ .upnext>button{grid-template-columns:1fr auto;column-gap:0;min-height:0;padding:104px var(--side) calc(var(--rise) - .19em);font-size:calc((100vw - 2*var(--side))/(var(--n)*.676 + 1.65))}
+ .upnext{--rise:190px}
+ .hello{min-height:0;padding:104px var(--side) var(--rise);gap:26px}#gallery .hello h2{font-size:12.6vw}#gallery .hello .contact{flex-direction:column;gap:.75em;font-size:5.3vw}
+ #me{align-content:start;padding-inline:24px;padding-bottom:26px}
+ .spec{gap:1.7em}
+ #info footer{flex-direction:column;align-items:flex-start;gap:0}#info footer a{padding:.3em 0}
+}
+@media(max-height:560px) and (min-width:761px),(max-height:450px){
+ #work#work{--w:min(43vw,calc((100svh - 138px)*1.6));padding-top:48px;padding-bottom:78px}
+ #menu{--fs:clamp(16px,2.2vw,24px)}
+ .tag{margin-bottom:.7em}
+ #me{align-items:start;padding-top:44px;--radius:min(15vw,30svh)}
+ .foot{height:96px}
+}
+@media(max-height:600px) and (max-aspect-ratio:1/1){
+ #work#work{--row:38px;gap:12px;padding-bottom:92px}
+}
+
+/* A phone on its side: project titles stay clear of ABOUT. */
+@media(max-height:450px) and (min-aspect-ratio:1/1){
+ #viewer #gallery .opener :is(h2,header,header h2){font-size:clamp(20px,3.3vw,28px)}
+}
+
+/* The set: a bare screen in its metal frame. The frame is cut out, and lies over the picture so its tape crosses the glass. */
+#tv{aspect-ratio:3364/2094;background:none}
+#tv:after{content:'';position:absolute;inset:0;z-index:1;background:url(m/tv3.webp) center/100% 100% no-repeat;pointer-events:none}
+#tv #glass{inset:10.2% 15.95% 16.15% 6.4%;background:#000;border-radius:0;mix-blend-mode:normal;clip-path:none;-webkit-mask-image:none;mask-image:none}
+#tv #glass:after{inset:0;background:url(m/glass.webp) center/100% 100%;opacity:.6;-webkit-mask-image:none;mask-image:none}
+
+/* A strip of light crosses the case now and then. It only slides, so it costs nothing while the page scrolls. */
+#gallery .jewel:after{display:none}
+.gleam{position:absolute;inset:0;overflow:hidden;pointer-events:none;-webkit-mask:var(--art) center/100% 100% no-repeat;mask:var(--art) center/100% 100% no-repeat}
+.gleam:before{content:"";position:absolute;inset:0 auto 0 0;width:320%;background:linear-gradient(112deg,transparent 42%,#fff2 50%,transparent 56%);animation:gleam 9s infinite}
+@keyframes gleam{0%{transform:translateX(-68.75%)}35%,100%{transform:none}}
+@media(prefers-reduced-motion:reduce){#gallery .jewel,.gleam:before{animation:none}}
