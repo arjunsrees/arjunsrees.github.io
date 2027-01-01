@@ -54,7 +54,7 @@ zoomPane.addEventListener('touchend',e=>{
 g.addEventListener('click',e=>openZoom(e.target))
 g.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('img,.cycle,.folder')){e.preventDefault();openZoom(e.target)}})
 function zoomable(){
- g.querySelectorAll('.grid img,.z:not(.inst) img,.cycle,.folder').forEach(x=>{
+ g.querySelectorAll('.grid img,.z img,.cycle,.folder').forEach(x=>{
   if(x.matches('img')&&x.closest('.cycle,.folder'))return
   x.tabIndex=0;x.setAttribute('role','button')
   if(!x.matches('img'))x.setAttribute('aria-label','Enlarge images')

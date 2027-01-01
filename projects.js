@@ -27,7 +27,7 @@ const band=(cl,slug,i,html,end=i+1)=>put('<div class=say>'+title(i)+p(i+1,end)+'
 // Films preview silently while they are on screen: a short clip that loops, over a still of its own first frame.
 // The clip only fades in once it has a frame to show, so nothing blinks. PLAY swaps in the whole film, with sound.
 const film=(file,i,shape)=>'<div class=film data-film='+file+' style="aspect-ratio:'+shape+'"><img src="m/'+file+'-p.jpg" alt=""><video playsinline muted loop preload=none aria-label="'+t[i]+'" src="m/'+file+'-p.mp4"></video><button aria-label="Play '+t[i]+'">PLAY</button></div>'
-const reel=(cl,...films)=>put(films.map(([slug,file,i,shape])=>'<figure class='+slug+' data-p='+slug+'>'+film(file,i,shape)+'<figcaption>'+title(i)+p(i+1)+'</figcaption></figure>').join(''),'reel '+cl)
+const reel=(cl,...films)=>put(films.map(([slug,file,i,shape])=>'<figure class='+slug+' data-p='+slug+' style="--r:calc('+shape+')">'+film(file,i,shape)+'<figcaption>'+title(i)+p(i+1)+'</figcaption></figure>').join(''),'reel '+cl)
 let filmWatch,ahead
 let stopFolders=()=>{filmWatch?.disconnect();ahead?.disconnect();g.querySelectorAll('video').forEach(x=>x.pause())}
 function watchFilms(){
@@ -75,7 +75,7 @@ function feed(){
  }
 }
 // The first things seen in each category, with their widths on a phone and on a desktop. They are fetched while the visitor is still on the menu.
-const heads=[[['51_0',332,560],['51_1',393,1440]],[['61_0',332,560],['612_0',149,300],['612_1',149,300],['612_2',353,700]],[['7_7',353,700],['7_13',240,400],['7_4',275,400],['7_15',353,700],['7_1',353,700]],[['811_0',332,560],['8112_3',353,800]],[['91_1',332,560],['912_1',353,800]]]
+const heads=[[['51_0',332,560],['51_1',393,1440]],[['61_0',332,560],['612_0',149,300],['612_1',149,300],['612_2',353,700]],[['7_7',353,767],['7_3',268,404],['7_10',297,586],['7_6',297,493],['7_9',353,498]],[['811_0',332,560],['8112_3',353,800]],[['91_1',332,560],['912_1',353,800]]]
 const warmed={},covers=new Set(['51_0','61_0','811_0','91_1'])
 // On the cover nothing else is downloaded until the disc itself is here, so a slow connection never has to share.
 let discUp=false,discHere;const discFirst=new Promise(done=>discHere=()=>{discUp=true;done()})
@@ -137,111 +137,26 @@ function artDirection(){
  band('cat','catalogue',152,tiles(a[633],t[152]))
 }
 
-// Photographs: [id, columns out of 24, height in the row]. Wide, square and tall frames cover about the same area.
-const wallA=[['7_7','1/10','end'],['7_13','11/17','start'],['7_4','18/25','center'],['7_15','3/12','start'],['7_1','14/24','end']]
-const wallB=[['7_12','1/7','start'],['7_10','8/17','end'],['7_3','18/25','start'],['7_6','2/12','end'],['7_14','15/22','start'],['7_5','1/8','end'],['7_0','9/18','start'],['7_16','19/25','center'],['7_17','4/13','start'],['7_8','15/25','end'],['7_11','1/9','start'],['7_2','9/17','end'],['7_9','17/25','start']]
-// Instant photos, in the order they are taken: name, height (every one is 1200 wide), and the corners of the picture inside its white frame, in percent,
-// which is the part that starts out blank. Add a line here to add one.
-const stack=[
- ['film_9',1435,'6.67% 10.02%,92.5% 9.43%,93.29% 81.9%,7.46% 82.49%'],['film_1',1433,'6.3% 10%,92.3% 9.5%,93.6% 82%,7.2% 82.7%'],['film_3',1437,'6.25% 10.02%,92.5% 9.43%,93.4% 82.2%,7.04% 82.74%'],
- ['film_6',1435,'6.5% 10%,92.6% 9.4%,93.4% 82%,7.3% 82.6%'],['film_8',1439,'6.4% 9.8%,92.92% 9.5%,93.72% 82.2%,7.2% 82.5%'],['film_2',1892,'6.42% 7.95%,92.9% 8.4%,93.7% 81.59%,6.42% 81.59%'],
- ['film_4',1433,'6.68% 10.37%,91.92% 9.78%,93.48% 81.8%,7.46% 82.61%'],['film_7',1881,'6.24% 8.45%,92.48% 8%,93.28% 81.49%,7.03% 81.49%'],['film_5',1887,'6.42% 8.06%,92.48% 8.06%,93.28% 81.54%,6.42% 81.54%']]
-for(const [x,h] of stack)dims[x]=[1200,h]
-
-// The finder's brackets and aiming circle, made of the same square dots as the lettering on the dock.
-const finder=(()=>{
- const u=4,at=new Set(),dot=(x,y)=>at.add(x+' '+y),X=50,Y=60                  // in dots, across and down
- for(const fx of [0,1])for(const fy of [0,1]){const p=(x,y)=>dot(fx?X-1-x:x,fy?Y-1-y:y);for(let i=9;i<16;i++){p(i,7);p(7,i)}p(8,8)}
- for(let i=0;i<64;i++)dot(Math.round(24.5+4.4*Math.cos(i/32*Math.PI)),Math.round(29.5+4.4*Math.sin(i/32*Math.PI)))
- const d=[...at].map(k=>{const [x,y]=k.split(' ');return'M'+x*u+' '+y*u+'h4v4h-4z'}).join('')
- return'<svg viewBox="0 0 200 240" aria-hidden=true><path class=under d="'+d+'"/><path d="'+d+'"/></svg>'
-})()
-
-// Take a picture: a tap anywhere on the table, and the next print lands there and develops. The same on every screen.
-let shotWatch
-function camera(table){
- const T=table.querySelector('.shots'),say=table.querySelector('.say'),view1=T.querySelector('.finder'),word=view1.querySelector('span'),again=T.querySelector('.restack'),by=T.querySelector('.snap')
- const cards=[...T.querySelectorAll('.inst')],N=cards.length
- // For the very first print, and for anyone taking pictures with the keyboard.
- const places=[[.27,.3],[.74,.7],[.76,.26],[.24,.74],[.5,.5],[.5,.2],[.5,.8],[.2,.5],[.8,.5]]
- let k=0,spots=[],used=false,flashed=0,run=0
- // Where prints may land: clear of the keys, and beside the words when the words lie on the table.
- const room=()=>{
-  const W=T.clientWidth,H=T.clientHeight,z=view.z,r=say.getBoundingClientRect(),q=T.getBoundingClientRect(),beside=r.top<q.bottom-40
-  return beside?{l:Math.min(W*.4,r.right-q.left+W*.025),r:W-14,t:14,b:H-20}:{l:6,r:W-6,t:70*z,b:H-(H>500?112*z:20)}
- }
- const set=(c,x,y)=>{
-  const b=room(),w=c.offsetWidth,h=c.offsetHeight
-  c.style.left=Math.max(b.l,Math.min(b.r-w,x-w/2))+'px';c.style.top=Math.max(b.t,Math.min(b.b-h,y-h/2))+'px'
- }
- const point=(x,y)=>{view1.style.left=Math.round(x)+'px';view1.style.top=Math.round(y)+'px'}   // whole pixels keep its dots square
- const touch=matchMedia('(pointer:coarse)').matches
- const tell=()=>{word.textContent=used?N-k+' LEFT':touch?'TAP ANYWHERE':'CLICK ANYWHERE';view1.classList.toggle('ask',!used);view1.classList.toggle('count',used)}
- const rest=()=>{const b=room();tell();point(b.l+(b.r-b.l)*.68,Math.min(b.t+(b.b-b.t)*.68,Math.min(T.clientHeight,port.clientHeight)-(view.ph?102:112)*view.z-view1.offsetHeight/2-42));view1.classList.remove('off')}
- function snap(x,y,own){
-  if(k===N)return
-  const c=cards[k],w=c.offsetWidth,mine=run
-  // Tapping one place again and again fans the prints out, so none is buried.
-  const near=spots.filter(s=>Math.hypot(s[0]-x,s[1]-y)<w*.22).length
-  spots.push([x,y])
-  if(near){const d=w*.17*Math.min(3,near);x+=Math.cos(k*2.4)*d;y+=Math.sin(k*2.4)*d}
-  c.at=[x/T.clientWidth,y/T.clientHeight];set(c,x,y);c.style.setProperty('--a',k*47%13-6+'deg');c.style.zIndex=++k;c.classList.add('shot');tell()
-  if(!quiet){
-   // The brackets close in for an instant, as when a camera locks on.
-   if(!own)view1.firstElementChild.animate([{scale:1},{scale:.86,offset:.3},{scale:1}],{duration:340,easing:'cubic-bezier(.3,.7,.3,1)'})
-   // The flash. Quick taps get a much softer one, so it never strobes.
-   const t=performance.now(),soft=t-flashed<450;flashed=t
-   const f=T.querySelector('.pop');f.style.setProperty('--x',x+'px');f.style.setProperty('--y',y+'px');f.getAnimations().forEach(m=>m.cancel())
-   f.animate([{opacity:soft?.2:own?.5:.85},{opacity:0}],{duration:460,easing:'ease-out'})
-   c.animate([{translate:'0 -26px',scale:1.22,opacity:0},{opacity:1,offset:.45},{translate:'0 0',scale:1,opacity:1}],{duration:430,delay:70,easing:'cubic-bezier(.25,.6,.3,1)',fill:'backwards'})
-  }
-  // It stays blank until its picture is really here.
-  Promise.all([loaded(c.querySelector('img')),wait(quiet?0:380)]).then(()=>{if(mine===run)c.classList.add('on')})
-  if(k===N){view1.classList.add('off');setTimeout(()=>{if(mine===run){T.classList.add('full');again.classList.add('on');cards.forEach(x=>x.tabIndex=0);by.disabled=true}},quiet?0:900)}
- }
- let kind='mouse'
- T.addEventListener('pointerdown',e=>kind=e.pointerType)
- T.onclick=e=>{
-  if(e.target.closest('button'))return
-  const c=e.target.closest('.inst')
-  if(T.classList.contains('full')){if(c)openZoom(c.firstElementChild);return}
-  if(k===N)return
-  const r=T.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top
-  used=true;point(x,y);snap(x,y)
-  // With a finger the frame shows for a moment where it was used; with a mouse it is the pointer.
-  if(kind!=='mouse'){view1.classList.add('off');if(!quiet)view1.animate([{scale:1.25,opacity:0},{scale:1,opacity:1,offset:.3},{scale:1,opacity:1,offset:.75},{scale:1,opacity:0}],{duration:900})}
- }
- T.onpointermove=e=>{if(e.pointerType!=='mouse'||k===N)return;view1.classList.remove('off');const r=T.getBoundingClientRect();point(e.clientX-r.left,e.clientY-r.top)}
- T.onpointerleave=e=>{if(e.pointerType==='mouse'&&k<N)used?view1.classList.add('off'):rest()}
- T.onkeydown=e=>{const c=e.target.closest('.inst');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openZoom(c.firstElementChild)}}
- const auto=own=>{const b=room(),[x,y]=places[k%places.length];snap(b.l+(b.r-b.l)*x,b.t+(b.b-b.t)*y,own)}
- by.onclick=()=>{used=true;view1.classList.add('off');auto()}
- again.onclick=async e=>{
-  const keys=!e.detail,mine=++run
-  again.classList.remove('on');T.classList.remove('full')
-  if(!quiet)await Promise.all(cards.map((c,i)=>played(c.animate([{},{translate:'0 '+(T.clientHeight+60)+'px',rotate:'24deg'}],{duration:520,delay:i*34,easing:'cubic-bezier(.5,0,.9,.6)',fill:'forwards'}))))
-  if(mine!==run)return
-  cards.forEach(c=>{c.getAnimations().forEach(m=>m.cancel());c.classList.remove('shot','on');c.tabIndex=-1})
-  k=0;spots=[];used=false;by.disabled=false;rest();if(keys)by.focus({preventScroll:true})
- }
- dock.stamp(again,2)
- // NEW FILM floats the same distance above the dock on every screen. The dock's top edge is 102 up on a phone and 112 on a desktop, before scaling.
- const float=()=>again.style.bottom=((view.ph?102:112)+30)*view.z+'px'
- float()
- // A window that changes shape keeps every print on the table.
- new ResizeObserver(()=>{if(!T.isConnected)return;float();cards.forEach(c=>{if(c.classList.contains('shot'))set(c,c.at[0]*T.clientWidth,c.at[1]*T.clientHeight)});if(!used&&k<N)rest()}).observe(T)
- // The first one takes itself once the table is in view, which shows what a tap will do.
- shotWatch?.disconnect()
- shotWatch=new IntersectionObserver(l=>{if(!l.some(e=>e.isIntersecting))return;shotWatch.disconnect();loaded(cards[0].querySelector('img')).then(()=>wait(750)).then(()=>{if(!k&&T.isConnected)auto(true)})},{root:port,threshold:.55})
- shotWatch.observe(T)
-}
+// Photographs, in chapters that belong together: a day by the sea and outdoors; dusk, going into the dark; on stage; black and white.
+// On a desktop each inner list is one row: its pictures share one height and fill the width. A picture alone in its row stands in the middle.
+// On a phone they run one below the other: c is full width, l and r are smaller and keep to the left or the right.
+const day=[['c7_7'],['l7_3','r7_10'],['l7_6','c7_9']]
+const night=[[['c7_11','l7_4'],['r7_5','c7_8'],['l7_15','r7_2']],[['c7_17','l7_13','r7_14']],[['c7_0'],['l7_12','r7_16','c7_1']]]
+// Instant photos: [name, height], every one 1200 wide. Blue ones first. Each inner list is one row on a phone; a desktop puts a whole group in one row.
+const instants=[[['film_9',1435],['film_6',1435]],[['film_4',1433],['film_1',1433]]]
+const instants2=[[['film_3',1437],['film_8',1439]],[['film_2',1892],['film_7',1881],['film_5',1887]]]
+for(const [x,h] of [instants,instants2].flat(2))dims[x]=[1200,h]
+const shaped=(x,alt,cl='')=>pic(x,alt).replace('<img','<img class="'+cl+'" style="--r:'+(dims[x][0]/dims[x][1]).toFixed(4)+'"')
 function photography(){
- const wall=list=>list.map(([x,at,al])=>pic(x,'Photograph').replace('<img','<img class="'+(dims[x][0]>dims[x][1]*1.05?'wide':dims[x][1]>dims[x][0]*1.05?'tall':'square')+'" style="--at:'+at+';--al:'+al+'"')).join('')
- put(wall(wallA),'prints z','photographs')
+ const shape=x=>dims[x][0]>dims[x][1]*1.35?' wide':dims[x][0]>dims[x][1]*1.05?' five':dims[x][1]>dims[x][0]*1.05?' tall':''
+ const chapter=rows=>'<div class=chapter>'+rows.map(r=>'<div class="row'+(r.length<2?' one':'')+'">'+r.map(x=>shaped(x.slice(1),'Photograph',x[0]+shape(x.slice(1)))).join('')+'</div>').join('')+'</div>'
+ const films=rows=>'<div class=row>'+rows.map(r=>'<div>'+r.map(([x])=>shaped(x,'Instant photograph')).join('')+'</div>').join('')+'</div>'
+ put(chapter(day),'prints z','photographs')
  put(p(158,160),'center')
- put(wall(wallB),'prints z')
- camera(put('<div class=shots>'+stack.map(([x,h,at],i)=>'<div class="inst z'+(h>1600?' long':'')+'" tabindex=-1 role=button aria-label="Instant photo '+(i+1)+' of '+stack.length+'">'+pic(x,'Instant photograph '+(i+1))+'<i style="clip-path:polygon('+at+')"></i></div>').join('')
-  +'<i class=pop></i><div class="finder ask">'+finder+'<span></span></div><button class="snap hide">TAKE A PICTURE</button><button class=restack>NEW FILM</button></div><div class=say>'+p(161,164)+'</div>','table','instant'))
+ put(night.map(chapter).join(''),'prints z')
+ put(films(instants),'films z','instant')
+ put(p(161,164),'center')
+ put(films(instants2),'films z')
 }
 function stills(){
  put(p(169,170),'center')
@@ -266,10 +181,7 @@ function explorations(){
 function render(){
  g.replaceChildren()
  ;[campaigns,artDirection,photography,stills,explorations][cat]()
- const intro=g.querySelector('.center')
- if(intro){
-  intro.classList.add('intro')
- }
+ g.querySelectorAll('.center').forEach(x=>x.classList.add('intro'))
  feed();fit();watchFilms()
 }
 
@@ -277,6 +189,6 @@ function render(){
 const port=$('#viewport')
 const fit=()=>v.style.setProperty('--h',port.clientHeight+'px')
 new ResizeObserver(()=>{if(v.open){fit();keepPlace()}}).observe(port)
-// A project's title always lands clear of the keys in the corners.
-const clear=el=>{const h=el.querySelector('h2,h3');return h?Math.max(0,88-(h.getBoundingClientRect().top-el.getBoundingClientRect().top)):0}
+// A project's title always lands clear of the keys in the corners. On a wide screen a film lands in the middle of the space above the dock.
+const clear=el=>{if(el.matches('.reel figure')&&innerWidth>760)return Math.max(innerHeight<561?16:88,(port.clientHeight-120-el.offsetHeight)/2);const h=el.querySelector('h2,h3');return h?Math.max(0,88-(h.getBoundingClientRect().top-el.getBoundingClientRect().top)):0}
 const glide=(el,now)=>port.scrollTo({top:port.scrollTop+el.getBoundingClientRect().top-port.getBoundingClientRect().top-clear(el),behavior:now||quiet?'instant':'smooth'})

@@ -13,6 +13,7 @@ button{white-space:nowrap}
 #gallery{--side:clamp(20px,5vw,96px);--pad:clamp(20px,3.4vw,68px);--clear:calc(var(--dock)*.2611 + var(--base) + 20px);width:100%;max-width:none}
 #gallery>article{width:100%;max-width:none;margin:0}
 #gallery>article.intro{width:min(80%,670px);margin:95px auto}
+.intro p{text-wrap:balance}
 /* Words that open a category sit midway between the keys and the first case. */
 #gallery>article.intro:first-child{margin:124px auto 64px}
 #gallery .intro+.set .opener{min-height:0;padding-top:0}
@@ -22,11 +23,11 @@ button{white-space:nowrap}
 #track:is(:hover,:focus-visible){color:#fff}
 #gallery img{outline-offset:-4px}
 .z img{cursor:zoom-in}
-#gallery .z img:focus-visible,#gallery .inst:focus-visible{outline:3px solid var(--ring);box-shadow:inset 0 0 0 5px #000;z-index:2;position:relative}
+#gallery .z img:focus-visible{outline:3px solid var(--ring);box-shadow:inset 0 0 0 5px #000;z-index:2;position:relative}
 #gallery h3{font:400 var(--head)/1.15 var(--mono);letter-spacing:.06em;color:var(--ink);margin:0;text-wrap:balance}
 
 /* Every main project opens the same way: case on the left, text on the right */
-.set{position:relative;margin-bottom:clamp(70px,14svh,150px)}
+.set{position:relative;margin-bottom:clamp(8px,1.5svh,20px)}
 .set:last-of-type{margin-bottom:0}
 #gallery .opener{position:relative;width:auto;max-width:1920px;margin:0 auto;min-height:var(--h);padding:12px var(--side) var(--clear);grid-template-columns:minmax(0,48fr) minmax(0,45fr);gap:7%}
 #gallery .opener h2{text-wrap:balance}
@@ -52,7 +53,8 @@ button{white-space:nowrap}
 .ill{--bg:#0f5268;--fg:#f0fbff;--ink:#bdeaf7}.novel{--bg:#bb4a2c;--fg:#fff4ea;--ink:#fff4ea}
 /* The smaller projects follow straight on: their own colours are separation enough. */
 .set:has(+.band){margin-bottom:0}
-#gallery>.band+.set,#gallery>.set+.reel,#gallery>.band+.reel{margin-top:clamp(70px,14svh,150px)}
+#gallery>.band+.set{margin-top:clamp(8px,1.5svh,20px)}
+#gallery>.set+.reel,#gallery>.band+.reel{margin-top:clamp(64px,10svh,110px)}
 
 /* FIFA: the grass runs under the words, then the pitch, with catalogue and social on either side of the halfway line */
 /* A tiny blurred copy of each lies under the real one, so there is never plain green while it loads. */
@@ -99,43 +101,21 @@ button{white-space:nowrap}
 .suits{background:#6d100e;--ink:#ffd9c9}.blaz{background:#d2b183;--ink:#3a2410}
 
 /* Photography */
-#gallery>.prints{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:clamp(34px,4.6vw,92px) 0;padding:clamp(24px,5svh,60px) var(--side);max-width:1920px;margin-inline:auto}
-.prints img{grid-column:var(--at);align-self:var(--al)}
-#gallery>.table{--fg:#fff;isolation:isolate;position:relative;display:flex;align-items:center;height:var(--h);min-height:480px;padding:0 var(--side) 6vh;margin-top:clamp(50px,9svh,110px);background:#064b62;color:var(--fg);overflow:hidden}
-.shots{position:absolute;inset:0;z-index:1;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-.shots.full{cursor:default}
-.inst{--w:min(calc(var(--h)*.376),23vw);position:absolute;width:var(--w);rotate:var(--a);visibility:hidden}
-.inst.long{--w:min(calc(var(--h)*.286),17.5vw)}
-.inst.shot{visibility:visible}
-/* A plain soft shadow under the frame: a filter here would be worked out again for every step of the developing. */
-.inst:before{content:'';position:absolute;inset:1.5%;border-radius:3px;box-shadow:0 .4em 1.1em #000a}
-.inst img{position:relative;display:block;width:100%;height:auto;pointer-events:none;-webkit-user-drag:none;filter:contrast(.3) saturate(.05) brightness(1.54)}
-.inst>i{position:absolute;inset:0;background:linear-gradient(160deg,#d3dad3,#a9b7b8 60%,#bcc6bf);pointer-events:none}
-.inst.on img{filter:none;transition:filter 3.4s cubic-bezier(.4,0,.5,1) .3s}
-.inst.on>i{opacity:0;transition:opacity 2.4s cubic-bezier(.45,0,.6,1)}
-/* Pointed at, a print comes forward and keeps its tilt: if it turned, its edge would slip out from under the pointer and back again. */
-.full .inst{cursor:zoom-in;transition:scale .3s var(--ease)}
-.inst:before{transition:box-shadow .3s}
-@media(hover:hover) and (pointer:fine){.shots:not(.full){cursor:none}.full .inst:hover{z-index:60!important;scale:1.07}.full .inst:hover:before{box-shadow:0 1em 2.6em .3em #000c}}
-.pop{position:absolute;inset:0;z-index:80;opacity:0;pointer-events:none;background:radial-gradient(circle at var(--x,50%) var(--y,50%),#fff 0,#fffffff0 14%,#ffffff70 40%,#fff0 75%)}
-/* The finder belongs to the dock: clear plastic with the same lit rim, but open in the middle so the table shows through. */
-.finder{position:absolute;z-index:90;width:200px;height:240px;translate:-50% -50%;pointer-events:none;font:400 15px/1.4 var(--mono)}
-.finder:before,.finder:after{content:'';position:absolute;inset:0;border-radius:36px}
-.finder:before{background:linear-gradient(105deg,#a8d48c1f,#3fc9c41f);box-shadow:0 0 12px #cfeee03d,0 0 38px #7fd8cf2e}
-.finder:after{box-shadow:inset 0 0 0 1.5px #f4fffaa6,inset 0 0 7px 2px #e9fff4b8,inset 9px 0 20px -6px #c4e8ad9c,inset -9px 0 20px -6px #8fe3e69c,inset 0 9px 20px -8px #ffffff80,inset 0 -9px 22px -6px #b9f0e694}
-.finder svg{position:absolute;inset:0;width:100%;height:100%;z-index:1;fill:#fff;stroke:#fff;stroke-width:.5}
-.finder .under{fill:none;stroke:#04222c80;stroke-width:2.6}
-.finder.off{opacity:0}
-.finder.ask svg{animation:ask 1.8s ease-in-out infinite}@keyframes ask{50%{opacity:.45}}
-.finder span{position:absolute;top:100%;left:50%;translate:-50% 0;margin-top:13px;white-space:nowrap}
-/* Once it is counting, the number of prints left is shown inside the glass, along the bottom, where the plastic is deeper. */
-.finder.count span{top:auto;bottom:13px;margin:0;z-index:2;font-size:14px;line-height:1.2;color:#fff}
-.finder.count:after{background:radial-gradient(ellipse 85% 62% at 50% 106%,#04303dd0 0,#04303dc4 22%,#04303da6 36%,#04303d7a 50%,#04303d4a 64%,#04303d24 77%,#04303d0c 89%,#04303d00 100%)}
-[data-keys] .shots:has(.snap:focus-visible){outline:3px solid var(--ring);outline-offset:-6px}
-@media(prefers-reduced-motion:reduce){.finder.ask svg{animation:none}.inst.on img,.inst.on>i{transition:none}}
-.table .say{position:relative;z-index:0;width:23vw}
-.table .say p{font-size:1.08em;max-width:34em;margin:0}
-#gallery .table .hand{color:var(--fg);min-height:2.6em;margin-top:.7em;rotate:-2deg;transform-origin:0 0}
+/* Rows of one height, filling the width. */
+#gallery>:is(.prints,.films){--gap:clamp(14px,1.7vw,34px);padding:clamp(24px,5svh,60px) var(--side);max-width:1920px;margin-inline:auto}
+.row{display:flex;gap:var(--gap)}.row+.row{margin-top:var(--gap)}
+.row img{flex:var(--r) 1 0;min-width:0;width:0;height:auto;aspect-ratio:var(--r);object-fit:cover}
+.row.one{justify-content:center}.row.one img{flex:0 0 min(74%,calc((var(--h) - 150px)*var(--r)))}
+.chapter+.chapter{margin-top:clamp(56px,11svh,120px)}
+#gallery>.films{padding-top:clamp(96px,14svh,130px)}#gallery>.center+.films{padding-top:0;padding-bottom:clamp(40px,7svh,80px)}
+#gallery .prints+.films{margin-top:0}#gallery>.films+.intro{margin-block:clamp(48px,8svh,84px)}
+.films .row>div{display:contents}
+/* On a wide screen the photographs keep their rows but stand back from the edges, with air around each one. */
+@media(min-width:761px){
+ #gallery>.prints{--gap:clamp(26px,3.3vw,64px);padding-inline:max(var(--side),14vw);padding-top:clamp(40px,9svh,90px)}
+ #gallery>.center+.prints{padding-top:clamp(24px,5svh,60px)}
+ .chapter+.chapter{margin-top:clamp(80px,16svh,170px)}
+}
 
 /* The Seat: the work on the side of the bus. Its lines are plain stripes, so there is nothing to work out while scrolling. */
 .seat{--bg:#dcb14a;--fg:#17120f;--ink:#17120f}
@@ -160,11 +140,13 @@ button{white-space:nowrap}
 .film button:after{content:'';order:-1;position:relative;width:.72em;height:.86em;margin-right:.6em;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
 .film button:focus-visible{outline-offset:-6px}
 .film.on button{display:none}
-#gallery>.reel{display:grid;grid-template-columns:2.05fr 1fr;gap:clamp(34px,3.8vw,72px) clamp(28px,3.4vw,64px);align-items:start;padding:0 var(--side);max-width:1920px;margin-inline:auto}
-.reel figure{margin:0;min-width:0}
-.motion figure:first-child,.explore figure:nth-child(2){grid-row:1/3}
-.explore figure:nth-child(2){grid-column:2}
-#gallery .reel h2{margin:.7em 0 .35em;font-size:var(--head);color:var(--tone)}
+/* One film after another, each on its own stretch of the page. The picture and its words change sides each time. */
+#gallery>.reel{display:grid;gap:clamp(64px,12svh,130px);padding:0 var(--side);max-width:1920px;margin-inline:auto}
+.reel figure{display:flex;align-items:center;justify-content:center;gap:clamp(36px,5vw,96px);margin:0;min-width:0}
+.reel figure:nth-child(even){flex-direction:row-reverse}
+.reel .film{flex:none;width:min(66%,calc(var(--h)*.72*var(--r)))}
+.reel figcaption{flex:0 1 27em;min-width:0}
+#gallery .reel h2{margin:0 0 .5em;font-size:var(--head);color:var(--tone)}
 .reel p{margin:0;max-width:36em}
 .tick{--tone:#ff3d31}.a-cows-dream{--tone:#ffd23c}.hero-knight{--tone:#fff}
 .folklore-horror{--tone:#c6ceba}.product-storytelling{--tone:#7fe39c}.projection-mapping{--tone:#f0e53c}
@@ -180,7 +162,7 @@ button{white-space:nowrap}
 /* All three keep one scale. Their own dark backdrop melts into the page. */
 .view>img{height:auto;aspect-ratio:.987;object-fit:cover;object-position:0 50%;-webkit-mask:linear-gradient(90deg,transparent,#000 8% 92%,transparent),linear-gradient(transparent,#000 9% 91%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 8% 92%,transparent),linear-gradient(transparent,#000 9% 91%,transparent);mask-composite:intersect}
 .view:nth-child(2)>img{aspect-ratio:1.12;object-position:50% 50%}.view:nth-child(3)>img{aspect-ratio:.827;object-position:50% 50%}
-.street{display:grid;grid-template-columns:1fr 1fr;gap:1.6vw;padding:0 var(--side) calc(var(--pad)*1.6);background:#000}
+.street{display:grid;grid-template-columns:1fr 1fr;gap:1.6vw;padding:0 var(--side) calc(var(--pad)*.5);background:#000}
 .street img{height:auto}
 
 /* Pearl's: colours and scallops from the brand's own sheet */
@@ -244,20 +226,26 @@ button{white-space:nowrap}
  .halves{grid-template-columns:minmax(0,1fr)}
  .halves .z,.halves .blaz .z{grid-template-columns:1fr 1fr}
  #gallery .halves h3,#gallery .halves .suits h3{font-size:11vw;padding:38px var(--side) 22px}
- #gallery>.prints{display:flex;flex-direction:column;gap:26px;padding-block:18px}
- .prints .tall{width:68%}.prints .square{width:78%}
- .prints :is(.tall,.square):nth-child(odd){align-self:flex-end}.prints :is(.tall,.square):nth-child(even){align-self:flex-start}
- .finder{width:150px;height:180px}.finder:before,.finder:after{border-radius:30px}.finder.count span{bottom:9px;font-size:13px}
+ /* One below the other: a full-width picture, then one to the left, then one to the right. */
+ #gallery>:is(.prints,.films){--gap:26px;padding-block:18px}
+ .prints .chapter,.prints .row{display:flex;flex-direction:column;gap:26px}.prints .row+.row{margin-top:0}
+ .prints .row img{flex:none;width:100%}.prints .row :is(.l,.r){width:76%}.prints .row :is(.l,.r):is(.wide,.five){width:84%}.prints .row :is(.l,.r).tall{width:68%}
+ .prints .l{align-self:flex-start}.prints .r{align-self:flex-end}
+ .chapter+.chapter{margin-top:26px}
+ #gallery>.prints:first-child{padding-top:84px}#gallery>.prints+.intro{margin-block:38px}
+ #gallery>.films{--gap:14px;padding-top:84px}#gallery>.center+.films{padding-bottom:30px}
+ #gallery>.films .row,.films .row>div{display:flex;gap:var(--gap)}#gallery>.films .row{flex-direction:column}
+ #gallery>.films+.intro{margin-block:44px}
  .panes{grid-template-columns:minmax(0,1fr);gap:16px;padding:34px var(--side) 74px;background:linear-gradient(#17120f 0 2px,#4a4744 0 9px,#17120f 0 11px) 0 0/100% 11px no-repeat,linear-gradient(#17120f 0 2px,#4a4744 0 9px,#17120f 0 11px) 0 calc(100% - 36px)/100% 11px no-repeat,linear-gradient(#17120f 0 2px,#4a4744 0 9px,#17120f 0 11px) 0 calc(100% - 12px)/100% 11px no-repeat,#dcb14a}
  .spread{width:auto;margin:6px var(--side) 52px}.spread:after{inset:0 calc(50% - 7vw)}
  #gallery>.reel{grid-template-columns:minmax(0,1fr);gap:46px}
- .motion figure:first-child,.explore figure:nth-child(2){grid-row:auto;grid-column:auto}
+ #gallery>.reel figure{display:block}.reel .film{width:100%}#gallery .reel h2{margin:.7em 0 .35em}
  #gallery .glow .brief{padding-bottom:36vw;background:var(--fade) bottom/100% 38vw no-repeat,linear-gradient(#123f86,#164c92 14%,#1f5a72 30%,#3f6a34 46%,#5d6a24 56%,#7d5122 72%,#9a3c20 88%,#a2391f)}
  /* REFLECT on its own, the other two sharing a row */
  .screens{grid-template-columns:84fr 62fr;row-gap:26px;padding:0 0 10px}.view:first-child{grid-column:1/-1}
  #gallery .view h3,#gallery .view+.view h3{font-size:7.6vw;padding:0 0 .3em var(--side)}#gallery .view:first-child h3{font-size:11vw}
  .view:first-child>img{aspect-ratio:1.24}.view:nth-child(3) h3{padding-left:6%!important}
- .street{grid-template-columns:minmax(0,1fr);gap:14px;padding-block:30px 44px}
+ .street{grid-template-columns:minmax(0,1fr);gap:14px;padding-block:30px 14px}
  .cream,.choc{--s:12.5vw}
  .sheets,.boxes{grid-template-columns:minmax(0,1fr);gap:14px}.boxes img:first-child{grid-row:auto;aspect-ratio:4/3;height:auto}
  
@@ -269,13 +257,4 @@ button{white-space:nowrap}
  #gallery .opener .jewel{align-self:start;justify-self:center;width:54svh;margin:0 auto auto}
  #viewer nav{left:26.5vw}
  .first{height:calc(var(--h)*1.6)}
- #gallery>.table{min-height:0;padding-bottom:0}
- .table .say{width:30vw;padding-top:48px}#gallery .table .say p{font-size:14px;line-height:1.45}
-}
-/* Upright screens: the table fills the window and the words come after it. */
-@media(max-width:760px),(max-aspect-ratio:1/1){
- #gallery>.table{display:block;height:auto;min-height:0;padding:0 0 60px}
- .shots{position:relative;inset:auto;height:var(--h);min-height:420px}
- .inst{--w:min(56vw,calc(var(--h)*.37))}.inst.long{--w:min(45vw,calc(var(--h)*.29))}
- .table .say{width:auto;padding:6px var(--side) 0}
 }

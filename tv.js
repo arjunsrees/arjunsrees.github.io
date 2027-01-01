@@ -68,7 +68,8 @@ const face=glass.querySelector('canvas'),ink=face.getContext('2d'),tiny=document
 let grid=[0,0,1]
 function glassSize(){const p=Math.min(3,devicePixelRatio||1),b=Math.max(1,Math.floor(p*(innerWidth<761?1.5:2)));grid=[Math.round(glass.clientWidth*p/b),Math.round(glass.clientHeight*p/b),b]}
 function sheet(w,h,hard){if(face.width!==w||face.height!==h){face.width=w;face.height=h}face.style.imageRendering=hard?'pixelated':'auto'}
-sheet(1280,752);addEventListener('resize',()=>{grid[0]=0})
+const film1=innerWidth<761?[800,470]:[1280,752]             // the loading and ejecting films: five or eight dots for each of their squares
+sheet(...film1);addEventListener('resize',()=>{grid[0]=0})
 // The pictures are made of small squares too. Each is shrunk once, in halves so nothing is lost, and kept.
 const shrunk=new Map()
 // Shrinking softens a picture, so its edges are brought back.
@@ -122,7 +123,7 @@ async function loading(){
 }
 function drawDvd(t){
  const s=(t-(dvd.t0??=t))/1000
- sheet(1280,752);bits.load(Math.min(s,bits.T),dvd);ink.clearRect(0,0,face.width,face.height);bits.show(ink,face.width,face.height)
+ sheet(...film1);bits.load(Math.min(s,bits.T),dvd);ink.clearRect(0,0,face.width,face.height);bits.show(ink,face.width,face.height)
  if(s>=bits.T)dvd.done()
 }
 
@@ -130,7 +131,7 @@ function drawDvd(t){
 let ejecting=0,before=null
 function drawEject(s){
  if(!before){before=document.createElement('canvas');before.width=face.width;before.height=face.height;before.getContext('2d').drawImage(face,0,0)}
- const w=1280,h=752;sheet(w,h)
+ const [w,h]=film1;sheet(w,h)
  ink.globalAlpha=1;ink.clearRect(0,0,w,h);if(s<.45){ink.imageSmoothingEnabled=false;ink.drawImage(before,0,0,w,h)}
  bits.eject(s,sel);bits.show(ink,w,h)
 }
@@ -194,7 +195,7 @@ async function ejectDisc(){
 }
 
 // Into a project: the picture on the glass comes forward, breaks into large pixels, and the page is underneath. MENU runs it backwards.
-const cut=document.createElement('canvas'),cutInk=cut.getContext('2d',{willReadFrequently:true})
+const cut=document.createElement('canvas'),cutInk=cut.getContext('2d')
 cut.id='cut';cut.setAttribute('aria-hidden','true');v.append(cut)
 const frames=(T,f)=>new Promise(done=>{let t0;const my=trip;requestAnimationFrame(function go(t){if(my!==trip)return done();t0??=t;const u=Math.min(1,(t-t0)/T);f(u);u<1?requestAnimationFrame(go):done()})})
 // Where the glass is on its way from the page (0) to filling the window (1).

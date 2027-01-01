@@ -52,6 +52,16 @@ function measure(){
 
 // ---- how it turns
 function go(s,to,ms,ease){s.push={from:s.rate,to,ms,ease,t0:performance.now()}}
+// Turning at its usual pace, the disc is handed to the browser as one endless animation. It then keeps turning smoothly even while the page is busy.
+function hold1(s){
+ if(!s.run)return
+ s.angle=(s.run.from+s.run.rate*(s.run.currentTime||0)/1000)%360
+ s.el.style.transform='rotate('+s.angle+'deg)';s.run.cancel();s.run=null
+}
+function glide1(s){
+ const from=s.angle,dir=Math.sign(s.rate)
+ s.run=Object.assign(s.el.animate([{transform:'rotate('+from+'deg)'},{transform:'rotate('+(from+360*dir)+'deg)'}],{duration:360000/Math.abs(s.rate),iterations:Infinity}),{from,rate:s.rate})
+}
 let last=0
 function frame(t){
  requestAnimationFrame(frame)
@@ -61,6 +71,7 @@ function frame(t){
  const u=spin===null?1:num.clamp((performance.now()-spin)/1000,0,1),extra=u<1?way*1440*TURN(u):0
  if(u===1)spin=null
  sides.forEach((s,i)=>{
+  if(s.run){if(i===front&&u===1&&!s.push&&!grab&&s.rate===s.run.rate)return;hold1(s)}
   if(s.push){const p=s.push,n=num.clamp((t-p.t0)/p.ms,0,1);s.rate=p.from+(p.to-p.from)*p.ease(n);if(n===1)s.push=null}
   if(quiet&&!grab)s.rate=0
   const top=i===front,o=top?num.clamp((u-.35)/.28,0,1):u<1?num.clamp((.8-u)/.17,0,1):0
@@ -69,6 +80,7 @@ function frame(t){
   s.el.style.visibility=there?'visible':'hidden'
   if(!there)return
   s.el.style.zIndex=top?2:1;s.el.style.opacity=o;s.el.style.transform='rotate('+(s.angle+extra)+'deg)'
+  if(top&&u===1&&!s.push&&!grab&&s.rate&&!busy)glide1(s)
  })
 }
 const paint=i=>{const [one,two]=discs[i];cover.style.setProperty('--ink1',one);cover.style.setProperty('--ink2',two);dock.tones(one,two)}
@@ -79,7 +91,7 @@ async function shuffle(){
  busy=true;grab=null;platter.classList.remove('held')
  const i=next(),old=sides[front]
  if(!await Promise.race([prepare(i).then(()=>true,()=>false),wait(8000).then(()=>false)])||leaving){busy=again=false;return}
- const s=sides[1-front];s.angle=old.angle;s.push=old.push=null;s.rate=old.rate=way*CALM
+ hold1(old);const s=sides[1-front];s.angle=old.angle;s.push=old.push=null;s.rate=old.rate=way*CALM
  front=1-front;if(!quiet)spin=performance.now();shown=i;queue.shift();ready()
  await wait(quiet?0:300);if(!leaving){paint(i);write({time:620})}
  await wait(quiet?200:720);busy=false
@@ -90,7 +102,7 @@ async function shuffle(){
 const angleOf=e=>{const r=platter.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)*180/Math.PI}
 platter.onpointerdown=e=>{
  if(busy||!opened||leaving||e.button)return
- const s=sides[front];s.push=null;s.rate=0;grab={id:e.pointerId,a:angleOf(e),t:e.timeStamp,v:0}
+ const s=sides[front];hold1(s);s.push=null;s.rate=0;grab={id:e.pointerId,a:angleOf(e),t:e.timeStamp,v:0}
  platter.setPointerCapture(e.pointerId);platter.classList.add('held')
 }
 platter.onpointermove=e=>{
@@ -118,7 +130,7 @@ async function opening(){
 }
 return{
  shuffle,
- arrive(){if(!opened)return opening();paint(shown);spin=null;busy=again=false;sides[front].push=null;sides[front].rate=way*CALM;write()},
+ arrive(){if(!opened)return opening();paint(shown);spin=null;busy=again=false;hold1(sides[front]);sides[front].push=null;sides[front].rate=way*CALM;write()},
  start(){measure();requestAnimationFrame(frame);new ResizeObserver(()=>measure()).observe(cover)}
 }
 })()

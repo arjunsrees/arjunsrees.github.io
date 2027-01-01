@@ -14,11 +14,17 @@ const view={W:390,H:844,z:1,ph:true,quality:1,
   Object.assign(view,{W:w/z,H:h/z,z,ph})
  }}
 const frameTimes=[]
-// Slower devices get a slightly softer picture rather than a stuttering one.
+// How many dots are drawn for each point of the page: as many as the screen has. The lettering is made at exactly the same size, so it stays sharp.
+const dots=()=>Math.min(3,devicePixelRatio||1),inkDots=()=>Math.min(dots()*view.z,4096/view.W)
+// If frames come slowly on a very fine screen, try drawing a little less. If that does not help (a phone saving power only ever gives 30 a second),
+// the drawing was not the reason, and it goes back to full sharpness for good.
+let tried=false
 function pace(ms){
+ if(tried||dots()<3)return
  frameTimes.push(ms);if(frameTimes.length<60)return
  const mid=frameTimes.sort((a,b)=>a-b)[30];frameTimes.length=0
- if(mid>23&&view.quality>.5)view.quality*=.82
+ if(view.quality<1){tried=true;if(mid>23)view.quality=1}
+ else if(mid>23)view.quality=.8
 }
 function surface(c,frag){
  let g;try{g=c.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false})}catch{}
@@ -43,7 +49,7 @@ function surface(c,frag){
   keep(id,make){
    if(kept.has(id)){const x=kept.get(id);kept.delete(id);kept.set(id,x);return x}
    const x=g.createTexture();g.activeTexture(g.TEXTURE0+7);g.bindTexture(g.TEXTURE_2D,x);load(make());kept.set(id,x)
-   if(kept.size>9){const [old,y]=kept.entries().next().value;kept.delete(old);g.deleteTexture(y)}
+   if(kept.size>(view.ph?9:7)){const [old,y]=kept.entries().next().value;kept.delete(old);g.deleteTexture(y)}
    return x
   },
   use(n,id,make){const x=this.keep(id,make),u=unit[n]??=Object.keys(unit).length;g.activeTexture(g.TEXTURE0+u);g.bindTexture(g.TEXTURE_2D,x);g.uniform1i(g.getUniformLocation(pr,n),u)},
@@ -58,7 +64,7 @@ function surface(c,frag){
   },
   // areas: the parts of the window worth drawing, [x,y,w,h]
   draw(u,areas,at=view){
-   const {W,H,z,quality}=at,r=Math.min(2,devicePixelRatio||1)*z*quality,cw=Math.round(W*r),ch=Math.round(H*r)
+   const {W,H,z,quality}=at,r=dots()*z*quality,cw=Math.round(W*r),ch=Math.round(H*r)
    if(c.width!==cw||c.height!==ch){c.width=cw;c.height=ch}
    g.viewport(0,0,cw,ch)
    Object.assign(u,{size:[W,H],t:performance.now()/1000%3600,pxr:r})
@@ -77,14 +83,16 @@ function surface(c,frag){
 }
 // Letters in three layers: red is the sharp letter, green and blue a soft shade around it that keeps it readable.
 // The shade is a canvas shadow, which every browser can do, thrown by a copy of the letters lying outside the picture.
-const plate=document.createElement('canvas')
+// The shade is soft anyway, so it is made small and stretched: it looks the same and takes a fraction of the work.
+const plate=document.createElement('canvas'),shade=document.createElement('canvas')
 function lettering(c,w,h,z,[wide,tight],paint){
- const W=plate.width=c.width=Math.round(w*z),H=plate.height=c.height=Math.round(h*z),p=plate.getContext('2d'),x=c.getContext('2d'),far=W+200
+ const W=plate.width=c.width=Math.round(w*z),H=plate.height=c.height=Math.round(h*z),p=plate.getContext('2d'),x=c.getContext('2d')
  p.setTransform(z,0,0,z,0,0);p.fillStyle='#f00';paint(p)
- x.fillStyle='#000';x.fillRect(0,0,W,H);x.globalCompositeOperation='lighter'
- x.shadowOffsetX=far
- for(const [col,b] of [['#00f',wide],['#0f0',tight]]){x.shadowColor=col;x.shadowBlur=b*2*z;x.drawImage(plate,-far,0)}
- x.shadowColor='transparent';x.drawImage(plate,0,0);return c
+ const s=Math.min(1,1.25/z),sw=shade.width=Math.ceil(W*s),sh=shade.height=Math.ceil(H*s),q=shade.getContext('2d'),far=sw+200
+ q.fillStyle='#000';q.fillRect(0,0,sw,sh);q.globalCompositeOperation='lighter';q.imageSmoothingQuality='high'
+ q.shadowOffsetX=far
+ for(const [col,b] of [['#00f',wide],['#0f0',tight]]){q.shadowColor=col;q.shadowBlur=b*2*z*s;q.drawImage(plate,-far,0,W*s,H*s)}
+ x.fillStyle='#000';x.fillRect(0,0,W,H);x.drawImage(shade,0,0,sw/s,sh/s);x.globalCompositeOperation='lighter';x.drawImage(plate,0,0);return c
 }
 // Text with even spacing, letter by letter, because not every browser can space canvas text.
 function spell(x,text,at,y,align='left',space=0){

@@ -53,8 +53,7 @@ function noteSpot(){
  spotAt=-1
  if(port.scrollTop<40){spot={top:true};return}
  const y=port.getBoundingClientRect().top+port.clientHeight*LINE;let best=null,tall=1e9,r1
- for(const x of g.querySelectorAll('article,figure,img,h2,h3,p,.shots,.film')){
-  if(x.closest('.inst'))continue
+ for(const x of g.querySelectorAll('article,figure,img,h2,h3,p,.film')){
   const r=x.getBoundingClientRect();if(r.width&&r.top<=y&&r.bottom>=y&&r.height<tall){best=x;tall=r.height;r1=r}
  }
  if(best)spot={x:best,f:(y-r1.top)/r1.height}
