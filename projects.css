@@ -230,7 +230,7 @@ button{white-space:nowrap}
  .band .say{padding:40px var(--side)}
  .full img{height:auto}
  #gallery .grass .brief{padding-bottom:calc(20vw + 48px)}
- .grass{background:url(m/field.webp) 50% calc(100% + 50vw)/100% auto no-repeat,var(--field0) 50% calc(100% + 50vw)/100% auto no-repeat,url(m/grass.webp) 0 0/100% auto repeat-y,var(--grass0) 0 0/100% auto repeat-y}
+ .grass{background:url(m/field-s.webp) 50% calc(100% + 50vw)/100% auto no-repeat,var(--field0) 50% calc(100% + 50vw)/100% auto no-repeat,url(m/grass.webp) 0 0/100% auto repeat-y,var(--grass0) 0 0/100% auto repeat-y}
  .pitch{background:url(m/grass.webp) 0 0/100% auto repeat-y,var(--grass0) 0 0/100% auto repeat-y}
  .team{grid-template-columns:minmax(0,1fr)}
  #gallery .team h3{padding:34px var(--side)}

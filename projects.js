@@ -59,7 +59,7 @@ let aim=''                                                // the project being o
 // A case's shine is cut out with its own cover. Both must ask for the file the same way, or the browser downloads it twice.
 const shared=location.protocol.startsWith('http')?{crossOrigin:'anonymous'}:{}
 const fileFor=(id,need)=>small[id]&&need<=small[id]*1.2?'m/s/'+id+'.webp':src(id)
-const backs={0:['grass','field']},held1={}
+const backs={0:['grass',innerWidth<761?'field-s':'field']},held1={}      // a phone gets a smaller field, see projects.css
 const holdBacks=(c,hurry)=>{for(const b of backs[c]||[])if(!held1[b]){held1[b]=Object.assign(new Image,{fetchPriority:hurry?'high':'low',src:'m/'+b+'.webp'});held1[b].decode().catch(()=>{})}}
 function feed(){
  holdBacks(cat,true)                                      // the page's own background before its pictures
@@ -79,21 +79,21 @@ const heads=[[['51_0',332,560],['51_1',393,1440]],[['61_0',332,560],['612_0',149
 const warmed={},covers=new Set(['51_0','61_0','811_0','91_1'])
 // On the cover nothing else is downloaded until the disc itself is here, so a slow connection never has to share.
 let discUp=false,discHere;const discFirst=new Promise(done=>discHere=()=>{discUp=true;done()})
-discFirst.then(()=>document.querySelectorAll('#flip img').forEach(x=>x.loading='eager'))  // the portrait in About comes next
 let tvUp=false,tvHere;const tvFirst=new Promise(done=>tvHere=()=>{tvUp=true;done()})   // the small pictures for the menu's screen, see tv.js
+tvFirst.then(()=>document.querySelectorAll('#flip img').forEach(x=>x.loading='eager'))  // the portrait in About comes after them
 let warming=tvFirst,warmFirst=0
 const fetchHeads=(c,hurry)=>warmed[c]??=heads[c].map(([id,ph,wide])=>Object.assign(new Image,{fetchPriority:hurry?'high':'low',...covers.has(id)?shared:{},src:fileFor(id,(innerWidth<761?ph*innerWidth/393:wide*innerWidth/1440)*Math.min(3,devicePixelRatio||1))}))
 function warm(i){
  warmFirst=i
- if(tvUp)fetchHeads(i,true)                             // the one just chosen does not queue behind the others
+ // The one chosen does not queue behind the others. Rows only passed over on the way do not count.
+ clearTimeout(warm.t);warm.t=setTimeout(()=>{if(tvUp&&i===warmFirst)fetchHeads(i,true)},220)
  warming=warming.then(async()=>{
   fetchHeads(warmFirst,true);await Promise.race([Promise.all(warmed[warmFirst].map(loaded)),wait(6000)])
-  holdBacks(warmFirst)
+  holdBacks(0)
   // The chosen category first, then the ones around it. A new choice goes to the front.
   for(let n=0;n<5;n++){
    const c=[0,1,-1,2,-2].map(o=>(warmFirst+o+5)%5).find(c=>!warmed[c]);if(c==null)return
    await Promise.race([Promise.all(fetchHeads(c).map(loaded)),wait(6000)])
-   holdBacks(c)
   }
  })
 }

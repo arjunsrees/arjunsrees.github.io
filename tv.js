@@ -32,8 +32,9 @@ function tune(){
   bag=mix(inside(sel).flatMap(q=>shots[q.slug].map(x=>[q.slug,x])))
   if(onAir&&bag[bag.length-1][1]===onAir[1])bag.unshift(bag.pop())
   // One that is already here goes first, so the screen changes the moment the category does.
-  const here1=x=>[x[1],mate(x)].every(y=>!y||picture(y).naturalWidth)
+  const here1=x=>[x[1],mate(x)].every(y=>!y||pictures[y]?.naturalWidth)
   let k=bag.length-1;while(k>=0&&!(here1(bag[k])&&bag[k][1]!==onAir?.[1]))k--
+  if(k<0)k=bag.findIndex(x=>x[1]===shots[inside(sel)[0].slug][0]&&x[1]!==onAir?.[1])   // or the one that was asked for first
   if(k>=0)bag.push(...bag.splice(k,1))
  }
  onAir=bag.pop();since=0
