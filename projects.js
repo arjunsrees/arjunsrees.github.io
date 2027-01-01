@@ -59,11 +59,11 @@ let aim=''                                                // the project being o
 // A case's shine is cut out with its own cover. Both must ask for the file the same way, or the browser downloads it twice.
 const shared=location.protocol.startsWith('http')?{crossOrigin:'anonymous'}:{}
 const fileFor=(id,need)=>small[id]&&need<=small[id]*1.2?'m/s/'+id+'.webp':src(id)
-const backs={0:['grass',innerWidth<761?'field-s':'field']},held1={}      // a phone gets a smaller field, see projects.css
+const backs={0:['grass',page.w<761?'field-s':'field']},held1={}      // a phone gets a smaller field, see projects.css
 const holdBacks=(c,hurry)=>{for(const b of backs[c]||[])if(!held1[b]){held1[b]=Object.assign(new Image,{fetchPriority:hurry?'high':'low',src:'m/'+b+'.webp'});held1[b].decode().catch(()=>{})}}
 function feed(){
  holdBacks(cat,true)                                      // the page's own background before its pictures
- const dpr=Math.min(3,devicePixelRatio||1),tall=innerHeight,from=(aim&&g.querySelector('[data-p="'+aim+'"]')||g).getBoundingClientRect().top
+ const dpr=Math.min(3,devicePixelRatio||1),tall=page.h,from=(aim&&g.querySelector('[data-p="'+aim+'"]')||g).getBoundingClientRect().top
  aim=''
  for(const im of g.querySelectorAll('img[data-id]')){
   const id=im.dataset.id,[w,h]=dims[id],need=Math.max(im.offsetWidth,getComputedStyle(im).objectFit==='cover'?im.offsetHeight*w/h:0)*dpr
@@ -82,7 +82,7 @@ let discUp=false,discHere;const discFirst=new Promise(done=>discHere=()=>{discUp
 let tvUp=false,tvHere;const tvFirst=new Promise(done=>tvHere=()=>{tvUp=true;done()})   // the small pictures for the menu's screen, see tv.js
 tvFirst.then(()=>document.querySelectorAll('#flip img').forEach(x=>x.loading='eager'))  // the portrait in About comes after them
 let warming=tvFirst,warmFirst=0
-const fetchHeads=(c,hurry)=>warmed[c]??=heads[c].map(([id,ph,wide])=>Object.assign(new Image,{fetchPriority:hurry?'high':'low',...covers.has(id)?shared:{},src:fileFor(id,(innerWidth<761?ph*innerWidth/393:wide*innerWidth/1440)*Math.min(3,devicePixelRatio||1))}))
+const fetchHeads=(c,hurry)=>warmed[c]??=heads[c].map(([id,ph,wide])=>Object.assign(new Image,{fetchPriority:hurry?'high':'low',...covers.has(id)?shared:{},src:fileFor(id,(page.w<761?ph*page.w/393:wide*page.w/1440)*Math.min(3,devicePixelRatio||1))}))
 function warm(i){
  warmFirst=i
  // The one chosen does not queue behind the others. Rows only passed over on the way do not count.
@@ -99,7 +99,7 @@ function warm(i){
 }
 const loaded=im=>im.complete?Promise.resolve():new Promise(done=>{im.addEventListener('load',done,{once:true});im.addEventListener('error',done,{once:true})})
 // Settles once every picture in view has arrived, or when the time is up.
-const onScreen=(most,standIn)=>Promise.race([wait(most),Promise.all([...g.querySelectorAll('img')].filter(im=>{const r=im.getBoundingClientRect();return r.width&&r.bottom>0&&r.top<innerHeight&&!(standIn&&im.style.background)}).map(loaded))])
+const onScreen=(most,standIn)=>Promise.race([wait(most),Promise.all([...g.querySelectorAll('img')].filter(im=>{const r=im.getBoundingClientRect();return r.width&&r.bottom>0&&r.top<page.h&&!(standIn&&im.style.background)}).map(loaded))])
 g.addEventListener('play',e=>{if(e.target.controls)g.querySelectorAll('video').forEach(x=>{if(x!==e.target)x.pause()})},true)
 
 function campaigns(){
@@ -109,11 +109,10 @@ function campaigns(){
  <div class=pitch><div class=team><h3>${t[49]}</h3>${tiles(a[513],'WROGN football catalogue')}</div>
  <div class="team away"><h3>${t[50]}</h3>${tiles(a[514],'WROGN football social media creative')}</div></div>`)
 
- const nums=Array.from({length:300},(_,i)=>'<span>'+String(i+1).padStart(3,0)+'</span>').join('')
  const first=album('the-300',52,56,'three',`
- <div class=first><div class=nums aria-hidden=true>${nums}</div><div class="nums lit" aria-hidden=true>${nums}</div>${pic('522_1','Limited edition sneaker').replace('<img','<img class=shoe')}</div>
+ <div class=first><canvas class=nums aria-hidden=true></canvas><i class=cutout></i>${pic('522_1','Limited edition sneaker').replace('<img','<img class=shoe')}</div>
  ${notes(60,63,67,70)}${tiles(['522_0','522_2','522_3'],'The 300 campaign')}`).firstElementChild
- first.onpointermove=e=>{const r=first.getBoundingClientRect();first.style.setProperty('--mx',e.clientX-r.left+'px');first.style.setProperty('--my',e.clientY-r.top+'px')}
+ wave.run(first.querySelector('.nums'))
 
  album('aukera',53,75,'aukera',`
  <div class="full z">${pic('53_1','WROGN Rock banner')}</div>
@@ -190,5 +189,5 @@ const port=$('#viewport')
 const fit=()=>v.style.setProperty('--h',port.clientHeight+'px')
 new ResizeObserver(()=>{if(v.open){fit();keepPlace()}}).observe(port)
 // A project's title always lands clear of the keys in the corners. On a wide screen a film lands in the middle of the space above the dock.
-const clear=el=>{if(el.matches('.reel figure')&&innerWidth>760)return Math.max(innerHeight<561?16:88,(port.clientHeight-120-el.offsetHeight)/2);const h=el.querySelector('h2,h3');return h?Math.max(0,88-(h.getBoundingClientRect().top-el.getBoundingClientRect().top)):0}
+const clear=el=>{if(el.matches('.reel figure')&&page.w>760)return Math.max(page.h<561?16:88,(port.clientHeight-120-el.offsetHeight)/2);const h=el.querySelector('h2,h3');return h?Math.max(0,88-(h.getBoundingClientRect().top-el.getBoundingClientRect().top)):0}
 const glide=(el,now)=>port.scrollTo({top:port.scrollTop+el.getBoundingClientRect().top-port.getBoundingClientRect().top-clear(el),behavior:now||quiet?'instant':'smooth'})

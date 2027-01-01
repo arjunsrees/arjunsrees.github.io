@@ -27,9 +27,9 @@ function closer(e){
  const px=parseFloat(pad.paddingLeft),py=parseFloat(pad.paddingTop),w=r.width-2*px,h=r.height-2*py
  const fx=(e.clientX-r.left-px)/w,fy=(e.clientY-r.top-py)/h
  if(fx<0||fx>1||fy<0||fy>1)return zoom.close()
- const wide=Math.max(w*2.2,Math.min(im.naturalWidth,innerWidth*1.6))
+ const wide=Math.max(w*2.2,Math.min(im.naturalWidth,page.w*1.6))
  zoom.classList.add('close');im.style.width=wide+'px'
- zoomPane.scrollTo(fx*wide-innerWidth/2,fy*wide*h/w-innerHeight/2)
+ zoomPane.scrollTo(fx*wide-page.w/2,fy*wide*h/w-page.h/2)
 }
 zoomPane.onclick=e=>{
  if(e.target===zoomPane)return zoom.close()

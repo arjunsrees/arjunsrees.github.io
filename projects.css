@@ -69,9 +69,9 @@ button{white-space:nowrap}
 /* The 300: every pair, numbered */
 .three{--bg:#0b0905;--fg:#f5efdf;--ink:#f0c862}
 .first{position:relative;height:calc(var(--h)*1.02);overflow:hidden;background:#000}
-.nums{position:absolute;inset:0;display:grid;grid-template-columns:repeat(25,1fr);align-content:space-between;justify-items:center;padding:1.2vw;font:400 1.5vw/1 var(--mono);color:#4a4335}
-.nums:not(.lit){opacity:.84}
-.nums.lit{color:#f0c862;mask-image:radial-gradient(circle 21vw at var(--mx,76%) var(--my,30%),#000 25%,#000b 48%,#0005 72%,#0001 90%,transparent)}
+.nums{position:absolute;inset:0;width:100%;height:100%}
+/* The sneaker and its charm as a black shape: it covers the numbers, and the photograph lies exactly on top. */
+.cutout{position:absolute;inset:0;background:url(m/300-cutout.webp) 50% 50%/auto 100% no-repeat}
 .first .shoe{position:absolute;left:50%;top:50%;translate:-50% -50%;width:auto;height:100%;mix-blend-mode:lighten;filter:contrast(1.12) brightness(.96);pointer-events:none;mask-image:linear-gradient(90deg,transparent,#0001 5%,#0005 11%,#000b 18%,#000 26% 74%,#000b 82%,#0005 89%,#0001 95%,transparent)}
 
 .aukera{--bg:#0a0d14;--fg:#e6eaf2;--ink:#a9c4ee}
@@ -217,7 +217,6 @@ button{white-space:nowrap}
  .team{grid-template-columns:minmax(0,1fr)}
  #gallery .team h3{padding:34px var(--side)}
  .first{height:125vw}
- .nums{grid-template-columns:repeat(12,1fr);font-size:3.1vw;padding:3vw}.nums.lit{mask-image:radial-gradient(circle 46vw at var(--mx,78%) var(--my,24%),#000 25%,#000b 48%,#0005 72%,#0001 90%,transparent)}
  .sum{grid-template-columns:1fr auto 1fr;padding-block:40px 28px;row-gap:42px}
  .sum1{font-size:44px;padding:0 .3em}.sum1:nth-child(4){grid-column:1/-1;justify-self:center;font-size:60px}
  .sum figure:last-child{grid-column:1/-1}

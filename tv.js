@@ -47,7 +47,7 @@ rows.forEach((b,i)=>{
  b.onpointerenter=e=>{clearTimeout(menu.rest);if(e.pointerType==='mouse')menu.rest=setTimeout(()=>{if(i!==sel&&idle())select(i)},45)}  // rest on it, not just cross it
  b.onpointerleave=()=>clearTimeout(menu.rest)
 })
-glass.onclick=()=>{if(idle()&&onAir)play(onAir[0])}
+glass.onclick=()=>play()                                  // whatever is on screen, a category opens at its top
 addEventListener('keydown',e=>{
  if(!idle()||booklet.open)return
  const d={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.key]
@@ -66,9 +66,9 @@ addEventListener('resize',()=>mark(false));document.fonts.ready.then(()=>mark(fa
 const face=glass.querySelector('canvas'),ink=face.getContext('2d'),tiny=document.createElement('canvas'),tinyInk=tiny.getContext('2d')
 // The drawing has its own size. A picture is as big as the glass really is, so each of its squares is a whole number of screen dots and has a hard edge.
 let grid=[0,0,1]
-function glassSize(){const p=Math.min(3,devicePixelRatio||1),b=Math.max(1,Math.floor(p*(innerWidth<761?1.5:2)));grid=[Math.round(glass.clientWidth*p/b),Math.round(glass.clientHeight*p/b),b]}
+function glassSize(){const p=Math.min(3,devicePixelRatio||1),b=Math.max(1,Math.floor(p*(page.w<761?1.5:2)));grid=[Math.round(glass.clientWidth*p/b),Math.round(glass.clientHeight*p/b),b]}
 function sheet(w,h,hard){if(face.width!==w||face.height!==h){face.width=w;face.height=h}face.style.imageRendering=hard?'pixelated':'auto'}
-const film1=innerWidth<761?[800,470]:[1280,752]             // the loading and ejecting films: five or eight dots for each of their squares
+const film1=page.w<761?[800,470]:[1280,752]             // the loading and ejecting films: five or eight dots for each of their squares
 sheet(...film1);addEventListener('resize',()=>{grid[0]=0})
 // The pictures are made of small squares too. Each is shrunk once, in halves so nothing is lost, and kept.
 const shrunk=new Map()
@@ -140,8 +140,8 @@ function drawEject(s){
 work.querySelector('.skip').textContent=matchMedia('(pointer:coarse)').matches?'TAP ANYWHERE TO SKIP':'CLICK ANYWHERE TO SKIP'
 const smooth='cubic-bezier(.65,0,.15,1)'
 function middle(){                                        // the move from the TV's place on the page to the middle of the screen
- const r=tv.getBoundingClientRect(),x=innerWidth/2-r.left-r.width*.47       // the screen, not the board beside it, sits in the middle
- return'translate('+x+'px,'+(innerHeight*.485-r.top-r.height/2)+'px)'
+ const r=tv.getBoundingClientRect(),x=page.w/2-r.left-r.width*.47       // the screen, not the board beside it, sits in the middle
+ return'translate('+x+'px,'+(page.h*.485-r.top-r.height/2)+'px)'
 }
 // Every move between pages has a number. Pressing Back stops the one that is running, wherever it has got to, and clears up after it.
 let trip=0
@@ -200,8 +200,8 @@ cut.id='cut';cut.setAttribute('aria-hidden','true');v.append(cut)
 const frames=(T,f)=>new Promise(done=>{let t0;const my=trip;requestAnimationFrame(function go(t){if(my!==trip)return done();t0??=t;const u=Math.min(1,(t-t0)/T);f(u);u<1?requestAnimationFrame(go):done()})})
 // Where the glass is on its way from the page (0) to filling the window (1).
 function closeUp(r,E){
- const s=Math.pow(Math.max(innerWidth/r.width,innerHeight/r.height)*1.02,E),w=r.width*s,h=r.height*s
- const x=r.left+r.width/2+(innerWidth/2-r.left-r.width/2)*E,y=r.top+r.height/2+(innerHeight/2-r.top-r.height/2)*E
+ const s=Math.pow(Math.max(page.w/r.width,page.h/r.height)*1.02,E),w=r.width*s,h=r.height*s
+ const x=r.left+r.width/2+(page.w/2-r.left-r.width/2)*E,y=r.top+r.height/2+(page.h/2-r.top-r.height/2)*E
  return{s,x:x-w/2,y:y-h/2,w,h}
 }
 let cellSize=1,pushEase
@@ -209,7 +209,7 @@ function drawCut(q){
  cutInk.clearRect(0,0,cut.width,cut.height);cutInk.imageSmoothingEnabled=false
  cutInk.drawImage(face,q.x/cellSize,q.y/cellSize,q.w/cellSize,q.h/cellSize)
 }
-function openCut(){cellSize=innerWidth<761?1.5:2;cut.width=Math.ceil(innerWidth/cellSize);cut.height=Math.ceil(innerHeight/cellSize);cut.style.display='block'}
+function openCut(){cellSize=page.w<761?1.5:2;cut.width=Math.ceil(page.w/cellSize);cut.height=Math.ceil(page.h/cellSize);cut.style.display='block'}
 async function push1(r,into){
  pushEase??=curve(.7,0,.2,1)
  await frames(into?640:620,u=>{
@@ -221,7 +221,7 @@ async function push1(r,into){
 // Big squares of the picture drop away one after another and the page is behind them. Leaving, they land again. EJECT does the same on the glass.
 // If the page's own pictures are still on their way, the first squares fall slowly in the meantime, so the screen is never still.
 async function squares(away,ready){
- const n=Math.max(44,innerWidth/20)/cellSize,X=Math.ceil(cut.width/n),Y=Math.ceil(cut.height/n),full=document.createElement('canvas')
+ const n=Math.max(44,page.w/20)/cellSize,X=Math.ceil(cut.width/n),Y=Math.ceil(cut.height/n),full=document.createElement('canvas')
  full.width=cut.width;full.height=cut.height;full.getContext('2d').drawImage(cut,0,0)
  let last=''
  const draw=u=>{

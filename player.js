@@ -61,10 +61,12 @@ function show(){
 // The arrows run through the discs on the TV page, and through every project on every disc once inside.
 // Going back from the first project of a category leads to the start of the one before it.
 // After the last project of all comes one more stop, the end, numbered after the projects.
+// The line has two ends: nothing comes before the first project or after SAY HELLO, and the dock says so.
 let hop
 function step(i,d){
- const n=projects.length,j=(i+d+n)%n
- if(i===n)return d<0?n-1:0
+ const n=projects.length,j=i+d
+ if(i===n)return d<0?n-1:null
+ if(j<0)return want===null&&port.scrollTop>40?0:null       // further down the first project, back still means back to its top
  if(d>0&&i===n-1)return n
  return d<0&&projects[j].cat!==projects[i].cat?projects.findIndex(q=>q.cat===projects[j].cat):j
 }
@@ -72,7 +74,9 @@ function skip(d){
  if(moving)return
  if(!v.open)return select(sel+d)
  const on=ended?projects.length:projects.findIndex(q=>q.slug===now)
- want=step(want??on,d)
+ const to=step(want??on,d)
+ if(to===null)return dock.no(d)
+ want=to
  v.classList.add('changing')
  clearTimeout(hop)
  hop=setTimeout(()=>{
@@ -87,10 +91,10 @@ const name1=booklet.querySelector('h2')
 // On a wide screen the whole page fits without scrolling; the text gives way a little if it must.
 function fitAbout(){
  const me=$('#me');me.scrollTop=0;me.style.removeProperty('--fit')
- if(innerWidth<=innerHeight||innerHeight<=560)return
+ if(page.w<=page.h||page.h<=560)return
  for(let f=.97;f>.8&&me.scrollHeight>me.clientHeight+1;f-=.03)me.style.setProperty('--fit',f)
 }
-addEventListener('resize',()=>booklet.open&&fitAbout())
+addEventListener('resize',()=>booklet.open&&!zoomed()&&fitAbout())
 const about=()=>{if(moving)return;recolour();booklet.showModal();go1(level(),location.href);place1();fitAbout();scramble(name1,{time:800,blank:true})}
 // The name and the four squares share out the five category colours, in the order of the work. Every visit picks at random, never the same twice in a row.
 let first=-1

@@ -114,7 +114,7 @@ function visitEnd(){
  goTo(finale,true);countTracks()
 }
 window.addEventListener('popstate',e=>{
- const h=here(),to=h?2:location.hash==='#discs'?1:0
+ const h=here(),typed=!history.state,to=h?2:location.hash==='#discs'?1:0
  if(!history.state)history.replaceState({d:to},'')         // an address typed by hand
  const d=history.state.d
  if(stepping){
@@ -134,7 +134,8 @@ window.addEventListener('popstate',e=>{
   }
  }
  else if(v.open&&h.slug===now){}
- else if(h.slug)visit(h.slug)
+ // The browser's Forward button opens a category at its top, like every other way in from the menu. A typed address goes where it says.
+ else if(h.slug)visit(v.open||typed?h.slug:inside(h.cat)[0].slug)
  else if(!v.open)openDisc(h.cat)
  else if(h.cat!==cat){setCategory(h.cat);render();dress();port.scrollTop=0}
  if(h)stageBox.dataset.at='discs'

@@ -9,7 +9,7 @@ const num={
 // Everything on the dock and cover is laid out on a phone 390 wide or a desktop 1440 wide, then scaled to the real window.
 const view={W:390,H:844,z:1,ph:true,quality:1,
  fit(){
-  const w=innerWidth,h=$('#cover')?.clientHeight||innerHeight,ph=w<600
+  const w=page.w,h=$('#cover')?.clientHeight||page.h,ph=w<600
   const z=ph?num.clamp(w/390,.8,1.2):num.clamp(Math.min(w/1440,h/860),h<500?.68:.8,1.6)
   Object.assign(view,{W:w/z,H:h/z,z,ph})
  }}

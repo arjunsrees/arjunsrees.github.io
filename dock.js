@@ -14,7 +14,7 @@ const key=k=>player.querySelector('[data-k='+k+']'),deck=player.firstChild,lcd=k
 lcd.className='lcd'
 
 const dock=(()=>{
-const {clamp,to,rgb}=num
+const {clamp,to,rgb}=num,TAU=Math.PI*2
 // The lettering sits along the top and the bottom of the window, so only those two bands are kept as a picture.
 const band=()=>Math.round(310*inkDots())/inkDots(),paintIt=`
 uniform float bandH,lr;uniform vec2 at,off,ptr,dsz;uniform float tall,blend,press,winA,tint,own,joint;uniform vec3 acc,c1,c2;uniform vec4 cell[3];uniform vec4 pill[2];uniform vec4 win;uniform vec3 rip[4];uniform sampler2D la,lb,disp,arr;uniform vec4 ico;uniform float icoA;
@@ -181,8 +181,9 @@ function buttons(){
 }
 // The page behind the plastic is blurred, following its outline.
 const frosts=[...player.querySelectorAll('.frost')]
-function outline(){
- const {W,H}=view,c=cur,on=where()!=='cover',mid=H-DOCK+c.oy
+function outline(sw){
+ const {W,H}=view,c={...cur},on=where()!=='cover',mid=H-DOCK+c.oy
+ for(const i of [0,1,2])c['c'+i+0]+=sw
  const put=(f,x,y,w,h,r,clip)=>{f.hidden=!on||h<8||w<8;if(f.hidden)return;const css='width:'+w.toFixed(1)+'px;height:'+h.toFixed(1)+'px;border-radius:'+r+'px;transform:translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)'+(clip||'');if(f.css!==css)f.style.cssText=f.css=css}
  put(frosts[0],W/2+c.c10-c.c12+1,mid-c.c13-c.tall+1,c.c12*2-2,c.c13*2+c.tall-2,34)
  ;[0,1].forEach(i=>put(frosts[i+1],W/2+c['p'+i+0]-c['p'+i+2]+1,H-DOCK+c['p'+i+1]-c['p'+i+3]+1,c['p'+i+2]*2-2,c['p'+i+3]*2-2,22))
@@ -207,6 +208,17 @@ for(const k of ['pointerup','pointercancel'])addEventListener(k,e=>{if(e.pointer
 document.documentElement.addEventListener('pointerleave',()=>ptr.on=0)
 player.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b&&!e.detail){const r=b.getBoundingClientRect();give(...local({clientX:r.left+r.width/2,clientY:r.top+r.height/2}))}})
 
+// An arrow with nowhere to go: the whole dock shakes its head.
+let refused=0
+function no(d){
+ refused=stir=performance.now()
+ if(!gl&&!quiet)key(d<0?'prev':'next').animate([0,-7,6,-4,3,0].map(x=>({translate:x+'px 0'})),{duration:420})
+}
+function sway(t){
+ const s=(t-refused)/1000;if(!refused||quiet)return 0
+ if(s>.9){refused=0;return 0}
+ stir=t;return Math.sin(s*TAU*7.5)*(view.ph?8:10)*Math.exp(-s*6.5)
+}
 let last=0,melt=0,drawnAt=0,goneAt=0,stir=0
 function frame(t){
  requestAnimationFrame(frame)
@@ -234,7 +246,8 @@ function frame(t){
  if(blend<1||pressed>.01||open||ripples.some(r=>t-r[2]<2700)||Object.values(vel).some(x=>Math.abs(x)>.4)||pair.some((c,i)=>c.some((x,j)=>Math.abs(x-cc[i][j])>.01)))stir=t
  if(t-stir>300&&t-drawnAt<30)return
  drawnAt=t
- display(t);outline()
+ const shift=sway(t)
+ display(t);outline(shift)
  // It breathes a little, and leans towards the pointer.
  const live=quiet?0:1,c=cur,cells=[0,1,2].map(i=>{
   const x=c['c'+i+0],w=c['c'+i+2],b=Math.sin(t/900+i*2.1)*live,lean=live*pressed*Math.exp(-(((px-x)/(w+22))**2))*(py>-90?1:0)
@@ -242,11 +255,11 @@ function frame(t){
  const wide=Math.max(c.c12,Math.abs(c.c00)+c.c02)+180,top=H-DOCK+c.oy-c.c13-Math.max(0,c.tall)-180,areas=[[Math.max(0,W/2-wide),Math.max(0,top),Math.min(W,wide*2),H-Math.max(0,top)]]
  if(T.corner||c.p03>2)areas.push([0,0,Math.min(W/2,290),190],[W-Math.min(W/2,290),0,Math.min(W/2,290),190])
  const res=dots()*view.z*view.quality,onDot=(x,o,w)=>Math.round((o+x-w/2)*res)/res+w/2-o,snap=(x,o)=>Math.round((o+x-36)*res)/res+36-o       // arrows sit on whole pixels, so they stay crisp
- gl.draw({lr:inkDots(),bandH:band(),at:[W/2,H-DOCK],off:[0,c.oy],tall:Math.max(0,c.tall),blend,press:pressed,tint,own,joint:(ph?30:40)+melt*(ph?26:36),ico:[snap(c.c00,W/2),snap(c.oy,H-DOCK),snap(c.c20,W/2),snap(c.oy,H-DOCK)],icoA:clamp(c.ic*1.7-.7),ptr:[px,py],acc,c1:cc[0],c2:cc[1],cell:cells,pill:[0,1].map(i=>[0,1,2,3].map(j=>c['p'+i+j])),win:[onDot(0,W/2,dw),onDot(0,H-DOCK+c.oy,dh),c.ww,c.wh],winA:clamp(c.wa),dsz:[dw,dh],
+ gl.draw({lr:inkDots(),bandH:band(),at:[W/2,H-DOCK],off:[shift,c.oy],tall:Math.max(0,c.tall),blend,press:pressed,tint,own,joint:(ph?30:40)+melt*(ph?26:36),ico:[snap(c.c00+shift,W/2),snap(c.oy,H-DOCK),snap(c.c20+shift,W/2),snap(c.oy,H-DOCK)],icoA:clamp(c.ic*1.7-.7),ptr:[px,py],acc,c1:cc[0],c2:cc[1],cell:cells,pill:[0,1].map(i=>[0,1,2,3].map(j=>c['p'+i+j])),win:[onDot(0,W/2,dw),onDot(0,H-DOCK+c.oy,dh),c.ww,c.wh],winA:clamp(c.wa),dsz:[dw,dh],
   rip:[0,1,2,3].map(i=>{const r=ripples[ripples.length-1-i];return r?[r[0],r[1],(t-r[2])/1000]:[0,0,-1]})},areas)
 }
 return{
- text,ripple,
+ text,ripple,no,
  // Take the right shape at once, with nothing to move from.
  settle(){if(T){seenAs=[where(),player.classList.contains('small'),open,hued()].join();relay(true)}},
  tones(a,b){tones=[rgb(a),rgb(b)]},
@@ -257,7 +270,7 @@ return{
   if(gl)arrowSigns()
   relay(true);requestAnimationFrame(frame)
   // The part of the page that can really be seen. In some in-app browsers it is shorter than the page believes, which would hide the dock.
-  const seen1=()=>{const s=window.visualViewport;if(s)root.style.setProperty('--seen',Math.ceil(s.height*s.scale)+2+'px')}
+  const seen1=()=>{const s=window.visualViewport;if(s&&!zoomed())root.style.setProperty('--seen',Math.ceil(s.height)+2+'px')}
   seen1();window.visualViewport?.addEventListener('resize',seen1)
   // Watch the page itself, not only the window: some in-app browsers settle on their height without saying so.
   let was=''
