@@ -60,7 +60,9 @@ let aim=''                                                // the project being o
 const shared=location.protocol.startsWith('http')?{crossOrigin:'anonymous'}:{}
 const fileFor=(id,need)=>small[id]&&need<=small[id]*1.2?'m/s/'+id+'.webp':src(id)
 const backs={0:['grass','field']},held1={}
+const holdBacks=(c,hurry)=>{for(const b of backs[c]||[])if(!held1[b]){held1[b]=Object.assign(new Image,{fetchPriority:hurry?'high':'low',src:'m/'+b+'.webp'});held1[b].decode().catch(()=>{})}}
 function feed(){
+ holdBacks(cat,true)                                      // the page's own background before its pictures
  const dpr=Math.min(3,devicePixelRatio||1),tall=innerHeight,from=(aim&&g.querySelector('[data-p="'+aim+'"]')||g).getBoundingClientRect().top
  aim=''
  for(const im of g.querySelectorAll('img[data-id]')){
@@ -68,8 +70,9 @@ function feed(){
   im.decoding='sync';im.fetchPriority=(r=>r.bottom<from-tall||r.top>from+tall*1.5)(im.getBoundingClientRect())?'low':'high'
   if(im.closest('.jewel'))Object.assign(im,shared)
   im.src=fileFor(id,need)
+  // Until it is here, its light copy stands in for it.
+  const light=pictures[id];if(!im.complete&&light?.naturalWidth){im.style.background='center/cover no-repeat url('+light.src+')';loaded(im).then(()=>im.style.background='')}
  }
- for(const b of backs[cat]||[])if(!held1[b]){held1[b]=Object.assign(new Image(),{src:'m/'+b+'.webp'});held1[b].decode().catch(()=>{})}
 }
 // The first things seen in each category, with their widths on a phone and on a desktop. They are fetched while the visitor is still on the menu.
 const heads=[[['51_0',332,560],['51_1',393,1440]],[['61_0',332,560],['612_0',149,300],['612_1',149,300],['612_2',353,700]],[['7_7',353,700],['7_13',240,400],['7_4',275,400],['7_15',353,700],['7_1',353,700]],[['811_0',332,560],['8112_3',353,800]],[['91_1',332,560],['912_1',353,800]]]
@@ -77,23 +80,26 @@ const warmed={},covers=new Set(['51_0','61_0','811_0','91_1'])
 // On the cover nothing else is downloaded until the disc itself is here, so a slow connection never has to share.
 let discUp=false,discHere;const discFirst=new Promise(done=>discHere=()=>{discUp=true;done()})
 discFirst.then(()=>document.querySelectorAll('#flip img').forEach(x=>x.loading='eager'))  // the portrait in About comes next
-let warming=discFirst,warmFirst=0
+let tvUp=false,tvHere;const tvFirst=new Promise(done=>tvHere=()=>{tvUp=true;done()})   // the small pictures for the menu's screen, see tv.js
+let warming=tvFirst,warmFirst=0
 const fetchHeads=(c,hurry)=>warmed[c]??=heads[c].map(([id,ph,wide])=>Object.assign(new Image,{fetchPriority:hurry?'high':'low',...covers.has(id)?shared:{},src:fileFor(id,(innerWidth<761?ph*innerWidth/393:wide*innerWidth/1440)*Math.min(3,devicePixelRatio||1))}))
 function warm(i){
  warmFirst=i
- if(discUp)fetchHeads(i,true)                             // the one just chosen does not queue behind the others
+ if(tvUp)fetchHeads(i,true)                             // the one just chosen does not queue behind the others
  warming=warming.then(async()=>{
-  if(warmed[warmFirst])await Promise.race([Promise.all(warmed[warmFirst].map(loaded)),wait(6000)])
+  fetchHeads(warmFirst,true);await Promise.race([Promise.all(warmed[warmFirst].map(loaded)),wait(6000)])
+  holdBacks(warmFirst)
   // The chosen category first, then the ones around it. A new choice goes to the front.
   for(let n=0;n<5;n++){
    const c=[0,1,-1,2,-2].map(o=>(warmFirst+o+5)%5).find(c=>!warmed[c]);if(c==null)return
    await Promise.race([Promise.all(fetchHeads(c).map(loaded)),wait(6000)])
+   holdBacks(c)
   }
  })
 }
 const loaded=im=>im.complete?Promise.resolve():new Promise(done=>{im.addEventListener('load',done,{once:true});im.addEventListener('error',done,{once:true})})
 // Settles once every picture in view has arrived, or when the time is up.
-const onScreen=most=>Promise.race([wait(most),Promise.all([...g.querySelectorAll('img')].filter(im=>{const r=im.getBoundingClientRect();return r.width&&r.bottom>0&&r.top<innerHeight}).map(loaded))])
+const onScreen=(most,standIn)=>Promise.race([wait(most),Promise.all([...g.querySelectorAll('img')].filter(im=>{const r=im.getBoundingClientRect();return r.width&&r.bottom>0&&r.top<innerHeight&&!(standIn&&im.style.background)}).map(loaded))])
 g.addEventListener('play',e=>{if(e.target.controls)g.querySelectorAll('video').forEach(x=>{if(x!==e.target)x.pause()})},true)
 
 function campaigns(){

@@ -55,9 +55,11 @@ button{white-space:nowrap}
 #gallery>.band+.set,#gallery>.set+.reel,#gallery>.band+.reel{margin-top:clamp(70px,14svh,150px)}
 
 /* FIFA: the grass runs under the words, then the pitch, with catalogue and social on either side of the halfway line */
+/* A tiny blurred copy of each lies under the real one, so there is never plain green while it loads. */
+.fifa{--grass0:url(data:image/webp;base64,UklGRlACAABXRUJQVlA4WAoAAAAgAAAAPwAAEQAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggYgAAANADAJ0BKkAAEgA+tVahTickoqIkCkjgFolpANGAC/AzihbenKcgQAD+8HUlxAwCfubD6/UDdToE7JJGEUutkp7+nwtwZKrJr6KP2yEcDnMYrwSDDVbh69EPtryafMEKAAAA);--field0:url(data:image/webp;base64,UklGRrwCAABXRUJQVlA4WAoAAAAgAAAAPwAAPwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggzgAAALAHAJ0BKkAAQAA+tVCgTickIqYoFAqo4BaJaWwhXemCmfajYd3o0E1sUXS0Gu5CTlunZrp3EfMaTqcQZSqJBe0sVuOUvgAA/vB1JcQLskc863z6gbqdAbnKZ8orv7heW2tuEs4XUCJNjZYQZxU2qkvToxvwNtYYWzwQwNZOX5Uoy8o72EbUjhRZJ7trCPVjQdlwGg+js68Lqf1oOETgzj1PQ8MEpxiHizmT62QIF/6Lgi7O1L+ZbOfhn6jiuz80QHbKZ+4IO0+Bo44yAAAA)}
 .fifa{--bg:#22391f;--fg:#fff;--ink:#fff}
-.grass{background:url(m/grass.webp) 0 0/100% auto repeat-y}
-.pitch{background:url(m/field.webp) -53.2vw 50%/100vw auto no-repeat}
+.grass{background:url(m/grass.webp) 0 0/100% auto repeat-y,var(--grass0) 0 0/100% auto repeat-y}
+.pitch{background:url(m/field.webp) -53.2vw 50%/100vw auto no-repeat,var(--field0) -53.2vw 50%/100vw auto no-repeat}
 .team{display:grid;grid-template-columns:minmax(0,34fr) minmax(0,66fr)}
 .team h3{padding:clamp(24px,2.7vw,54px) 1vw clamp(24px,2.7vw,54px) var(--side)}
 .team.away h3{align-self:end}
@@ -111,13 +113,15 @@ button{white-space:nowrap}
 .inst>i{position:absolute;inset:0;background:linear-gradient(160deg,#d3dad3,#a9b7b8 60%,#bcc6bf);pointer-events:none}
 .inst.on img{filter:none;transition:filter 3.4s cubic-bezier(.4,0,.5,1) .3s}
 .inst.on>i{opacity:0;transition:opacity 2.4s cubic-bezier(.45,0,.6,1)}
-.full .inst{cursor:zoom-in;transition:rotate .35s var(--ease)}
-@media(hover:hover) and (pointer:fine){.shots:not(.full){cursor:none}.full .inst:hover{z-index:60!important;rotate:0deg}}
+/* Pointed at, a print comes forward and keeps its tilt: if it turned, its edge would slip out from under the pointer and back again. */
+.full .inst{cursor:zoom-in;transition:scale .3s var(--ease)}
+.inst:before{transition:box-shadow .3s}
+@media(hover:hover) and (pointer:fine){.shots:not(.full){cursor:none}.full .inst:hover{z-index:60!important;scale:1.07}.full .inst:hover:before{box-shadow:0 1em 2.6em .3em #000c}}
 .pop{position:absolute;inset:0;z-index:80;opacity:0;pointer-events:none;background:radial-gradient(circle at var(--x,50%) var(--y,50%),#fff 0,#fffffff0 14%,#ffffff70 40%,#fff0 75%)}
 /* The finder belongs to the dock: clear plastic with the same lit rim, but open in the middle so the table shows through. */
 .finder{position:absolute;z-index:90;width:200px;height:240px;translate:-50% -50%;pointer-events:none;font:400 15px/1.4 var(--mono)}
 .finder:before,.finder:after{content:'';position:absolute;inset:0;border-radius:36px}
-.finder:before{-webkit-backdrop-filter:brightness(1.06) saturate(1.15);backdrop-filter:brightness(1.06) saturate(1.15);background:linear-gradient(105deg,#a8d48c1f,#3fc9c41f);box-shadow:0 0 12px #cfeee03d,0 0 38px #7fd8cf2e}
+.finder:before{background:linear-gradient(105deg,#a8d48c1f,#3fc9c41f);box-shadow:0 0 12px #cfeee03d,0 0 38px #7fd8cf2e}
 .finder:after{box-shadow:inset 0 0 0 1.5px #f4fffaa6,inset 0 0 7px 2px #e9fff4b8,inset 9px 0 20px -6px #c4e8ad9c,inset -9px 0 20px -6px #8fe3e69c,inset 0 9px 20px -8px #ffffff80,inset 0 -9px 22px -6px #b9f0e694}
 .finder svg{position:absolute;inset:0;width:100%;height:100%;z-index:1;fill:#fff;stroke:#fff;stroke-width:.5}
 .finder .under{fill:none;stroke:#04222c80;stroke-width:2.6}
@@ -226,8 +230,8 @@ button{white-space:nowrap}
  .band .say{padding:40px var(--side)}
  .full img{height:auto}
  #gallery .grass .brief{padding-bottom:calc(20vw + 48px)}
- .grass{background:url(m/field.webp) 50% calc(100% + 50vw)/100% auto no-repeat,url(m/grass.webp) 0 0/100% auto repeat-y}
- .pitch{background:url(m/grass.webp) 0 0/100% auto repeat-y}
+ .grass{background:url(m/field.webp) 50% calc(100% + 50vw)/100% auto no-repeat,var(--field0) 50% calc(100% + 50vw)/100% auto no-repeat,url(m/grass.webp) 0 0/100% auto repeat-y,var(--grass0) 0 0/100% auto repeat-y}
+ .pitch{background:url(m/grass.webp) 0 0/100% auto repeat-y,var(--grass0) 0 0/100% auto repeat-y}
  .team{grid-template-columns:minmax(0,1fr)}
  #gallery .team h3{padding:34px var(--side)}
  .first{height:125vw}

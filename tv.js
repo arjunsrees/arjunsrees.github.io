@@ -7,7 +7,8 @@ const shots={                                            // pictures the TV can 
  'the-seat':['8112_3','8112_0','8112_1'],illustrations:['812_1','812_0'],'graphic-novel':['813_0','813_1'],tick:['poster1.jpg'],'a-cows-dream':['poster0.jpg'],'hero-knight':['poster2.jpg'],
  mnn:['912_1','913_1','913_2'],'pearls-culinary':['922_3','922_1','923_3'],'folklore-horror':['explore2.jpg'],'product-storytelling':['explore1.jpg'],'projection-mapping':['explore3.jpg']
 }
-const pictures={},picture=x=>pictures[x]??=Object.assign(new Image(),{src:'m/'+(x.includes('.')?x:x+'.webp')})
+// The glass is only a few hundred squares wide, so it uses the light copies in m/t (480 wide). A picture added above needs one there too.
+const pictures={},picture=x=>pictures[x]??=Object.assign(new Image(),{src:x.includes('.')?'m/'+x:'m/t/'+x+'.webp'})
 
 menu.innerHTML='<h1 class=tag>MENU</h1><div class=rows><i class="fill aura"></i>'+names.map(n=>'<button><span>'+n+'</span></button>').join('')+'</div>'
 const rows=[...menu.querySelectorAll('button')],fill=menu.querySelector('.fill'),glow1=work.querySelector('.flare')
@@ -30,6 +31,10 @@ function tune(){
  if(!bag.length){
   bag=mix(inside(sel).flatMap(q=>shots[q.slug].map(x=>[q.slug,x])))
   if(onAir&&bag[bag.length-1][1]===onAir[1])bag.unshift(bag.pop())
+  // One that is already here goes first, so the screen changes the moment the category does.
+  const here1=x=>[x[1],mate(x)].every(y=>!y||picture(y).naturalWidth)
+  let k=bag.length-1;while(k>=0&&!(here1(bag[k])&&bag[k][1]!==onAir?.[1]))k--
+  if(k>=0)bag.push(...bag.splice(k,1))
  }
  onAir=bag.pop();since=0
  if(bag.length){const next=bag[bag.length-1],m=mate(next);picture(next[1]);if(m)picture(m)}
@@ -38,7 +43,7 @@ function tune(){
 const idle=()=>stageBox.dataset.at==='discs'&&!v.open&&!moving
 rows.forEach((b,i)=>{
  b.onclick=()=>{if(idle())i===sel?play():select(i)}
- b.onpointerenter=e=>{clearTimeout(menu.rest);if(e.pointerType==='mouse')menu.rest=setTimeout(()=>{if(i!==sel&&idle())select(i)},130)}  // rest on it, not just cross it
+ b.onpointerenter=e=>{clearTimeout(menu.rest);if(e.pointerType==='mouse')menu.rest=setTimeout(()=>{if(i!==sel&&idle())select(i)},45)}  // rest on it, not just cross it
  b.onpointerleave=()=>clearTimeout(menu.rest)
 })
 glass.onclick=()=>{if(idle()&&onAir)play(onAir[0])}
@@ -100,6 +105,13 @@ function drawTv(t){
  ink.imageSmoothingEnabled=false;ink.drawImage(tiny,0,0,w,h);ink.imageSmoothingEnabled=true
 }
 requestAnimationFrame(drawTv)
+// As soon as the cover's disc is in: one picture for each category, then the large pictures behind the menu, and the rest of these quietly.
+discFirst.then(async()=>{
+ const first=names.flatMap((_,c)=>{const s=inside(c)[0].slug,x=shots[s][0];return[x,mate([s,x])].filter(Boolean)})
+ first.forEach(x=>picture(x).fetchPriority='high')
+ await Promise.race([Promise.all(first.map(x=>loaded(picture(x)))),wait(4000)]);tvHere()
+ for(const x of [...heads.flat().map(h=>h[0]),...Object.values(shots).flat()])if(!pictures[x]){pictures[x]=Object.assign(new Image,{fetchPriority:'low'});pictures[x].src=x.includes('.')?'m/'+x:'m/t/'+x+'.webp'}
+})
 
 // Loading. The same bounce every time, but it starts somewhere new, heads another way and runs through the colours in another order.
 let dvd=null
@@ -239,7 +251,7 @@ async function play(slug){
  v.classList.add('cutting');visit(slug)
  await push1(r,true);if(my!==trip)return
  v.classList.remove('cutting');work.style.transform=''
- await squares(true,onScreen(1200));if(my!==trip)return
+ await squares(true,onScreen(400,true));if(my!==trip)return
  cut.style.display='none';moving=false
 }
 async function leave(){
